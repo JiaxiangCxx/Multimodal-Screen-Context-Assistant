@@ -550,260 +550,58 @@ Runtime recordings, captures, logs, databases, local configuration, and virtual 
 
 
 
-\## Installation and Setup
+## Installation and Quick Start
 
+### System Requirements
 
+- Windows 10 or Windows 11 (64-bit)
+- Python 3.12
+- Tesseract OCR
+- FFmpeg
+- Internet connection for initial dependency installation
+- OpenAI API key (only for cloud-based AI analysis)
 
-\### System Requirements
+### Step 1: Download ScreenSense
 
+Click Code → Download ZIP on the GitHub repository.
 
+Extract the downloaded ZIP file to a folder on your computer.
 
-\- Windows 10 or Windows 11 with Windows Graphics Capture support
+Alternatively, clone the repository:
 
-\- Python 3.12, preferably 64-bit
-
-\- Git
-
-\- Tesseract OCR
-
-\- FFmpeg for video export
-
-\- Internet access for dependency installation and optional AI functionality
-
-\- OpenAI API key for multimodal AI assistance
-
-
-
-The application has been developed and tested in a Windows environment. Compatibility with Linux and macOS is not currently supported.
-
-
-
-\### Step 1: Clone the Repository
-
-
-
-Copy the HTTPS clone URL from the GitHub repository's Code menu.
-
-
-
-```powershell
-
-git clone <repository-url>
-
-cd ScreenSense
-
+```bash
+git clone https://github.com/Lakshmi-Deepak-Chidagam/ScreenSense_Multimodal_ScreenContext.git
 ```
 
+### Step 2: Install ScreenSense
 
+Open the extracted project folder and double-click:
 
-Replace `<repository-url>` with the actual repository URL.
+`Install_ScreenSense.bat`
 
+The installer prepares the Python virtual environment,
+installs the required Python dependencies, checks external
+tools, and validates the installation.
 
+Ensure Python 3.12, Tesseract OCR, and FFmpeg are installed
+and accessible before launching the application.
 
-\### Step 2: Create a Virtual Environment
+### Step 3: Launch ScreenSense
 
+Double-click:
 
+`Launch_ScreenSense.bat`
 
-```powershell
+The ScreenSense dashboard will open.
 
-py -3.12 -m venv .venv
+After the initial installation, users can directly launch
+ScreenSense without repeating the installation process.
 
-```
+### Privacy
 
-
-
-Activate the virtual environment:
-
-
-
-```powershell
-
-.\\.venv\\Scripts\\Activate.ps1
-
-```
-
-
-
-If PowerShell blocks script execution, use the virtual environment's Python executable directly instead of changing system-wide security settings.
-
-
-
-\### Step 3: Install Python Dependencies
-
-
-
-```powershell
-
-python -m pip install --upgrade pip
-
-python -m pip install -r requirements.txt
-
-python -m pip check
-
-```
-
-
-
-The requirements file preserves the package versions from the development environment.
-
-
-
-\### Step 4: Install Tesseract OCR
-
-
-
-Install a Windows distribution of Tesseract OCR.
-
-
-
-Installation information:
-
-
-
-https://github.com/tesseract-ocr/tessdoc
-
-
-
-The standard Windows installation location is:
-
-
-
-```text
-
-C:\\Program Files\\Tesseract-OCR\\tesseract.exe
-
-```
-
-
-
-Add the Tesseract installation directory to the Windows PATH environment variable.
-
-
-
-Open a new terminal and verify:
-
-
-
-```powershell
-
-tesseract --version
-
-tesseract --list-langs
-
-```
-
-
-
-Ensure that English language data (`eng`) is installed.
-
-
-
-\### Step 5: Install FFmpeg
-
-
-
-Download a Windows FFmpeg build:
-
-
-
-https://ffmpeg.org/download.html
-
-
-
-Extract the downloaded package and add its `bin` directory to the Windows PATH environment variable.
-
-
-
-Open a new terminal and verify:
-
-
-
-```powershell
-
-ffmpeg -version
-
-```
-
-
-
-FFmpeg is used for optional recording-to-video export.
-
-
-
-\### Step 6: Configure OpenAI API Access
-
-
-
-An OpenAI API key is required for cloud-based multimodal AI functionality.
-
-
-
-API keys can be managed at:
-
-
-
-https://platform.openai.com/api-keys
-
-
-
-Set the API key for the current PowerShell session using a masked prompt:
-
-
-
-```powershell
-
-$secureKey = Read-Host "Enter your OpenAI API key" -AsSecureString
-
-$env:OPENAI\_API\_KEY = \[System.Net.NetworkCredential]::new("", $secureKey).Password
-
-Remove-Variable secureKey
-
-```
-
-
-
-Never commit API keys to GitHub or expose them in screenshots, recordings, logs, or source code.
-
-
-
-API usage may incur charges independently of a ChatGPT subscription.
-
-
-
-Local recording and visual processing do not require an OpenAI API request.
-
-
-
-\### Step 7: Launch ScreenSense
-
-
-
-From the project root, with the virtual environment activated:
-
-
-
-```powershell
-
-python -m src.screensense\_app
-
-```
-
-
-
-Alternatively, without activating the virtual environment:
-
-
-
-```powershell
-
-.\\.venv\\Scripts\\python.exe -m src.screensense\_app
-
-```
-
-
-
-The ScreenSense dashboard and floating assistant should launch.
-
+ScreenSense requires explicit user authorization before
+recording application windows. Cloud-based AI analysis
+requires separate user approval before evidence is shared.
 
 
 \## How to Use ScreenSense
