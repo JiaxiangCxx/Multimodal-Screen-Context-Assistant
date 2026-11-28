@@ -1,0 +1,91 @@
+
+# ==========================================
+# ScreenSense - Git Ignore Configuration
+# ==========================================
+
+# Python virtual environments
+.venv/
+venv/
+env/
+
+# Python cache and build files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+build/
+dist/
+*.egg-info/
+
+# Private screen recordings and captures
+/recordings/
+/captures/
+/memory/
+/logs/
+
+# Local configuration - review before publishing
+/config/
+
+# API keys and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+*.db-*
+*.sqlite-*
+*.sqlite3-*
+
+# Temporary and backup files
+*.tmp
+*.bak
+*.backup
+*.partial.*
+*_backup*.py
+
+# Internal development files
+/bugs_&_fixes/
+/Readme files/
+/apply_floating_ui.py
+/phase3_6_audit.py
+/Empty_Notebook.txt
+/ScreenSense AI Test.txt
+/INSTALL_AND_TEST.txt
+
+# Previous experimental implementations
+/src/ai_request_batch.py
+/src/capture_notepad_test.py
+/src/screensense_window.py
+/src/screensense_window_v2.py
+/src/PHASE3_GUI_README.md
+
+# Unrelated computer vision experiment outputs
+/01_original.png
+/02_blurred.png
+/03_mask.png
+/04_cleaned.png
+/04_result.png
+/05_inspection_result.png
+
+# Images pending privacy review
+/Multimodal Assistant System Architecture.png
+/ScreenSense Dashboard.jpeg
+
+# Generated video files
+*.mp4
+*.avi
+*.mkv
+
+# IDE and operating system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
