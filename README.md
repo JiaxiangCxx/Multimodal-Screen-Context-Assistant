@@ -8,19 +8,11 @@
 
 
 
-!\[Python](https://img.shields.io/badge/Python-3.12-blue)
+**Technology Stack:** Python 3.12, Windows, OpenCV, PySide6, Multimodal AI, SQLite
 
-!\[Platform](https://img.shields.io/badge/Platform-Windows-blue)
+**Project Status:** Research Prototype
 
-!\[Computer Vision](https://img.shields.io/badge/Computer%20Vision-OpenCV-green)
-
-!\[GUI](https://img.shields.io/badge/GUI-PySide6-brightgreen)
-
-!\[AI](https://img.shields.io/badge/AI-Multimodal-purple)
-
-!\[Database](https://img.shields.io/badge/Database-SQLite-lightgrey)
-
-!\[Status](https://img.shields.io/badge/Status-Research%20Prototype-orange)
+---
 
 
 
