@@ -1,6 +1,6 @@
 # ScreenSense: speaker script
 
-About 11.5 minutes of talking for slides 1–14 (the times add up to 685 s), which leaves room in the 13-minute
+About 11.5 minutes of talking for slides 1–14 (the times add up to 695 s), which leaves room in the 13-minute
 slot, then questions. For every slide: the point in Chinese (for us), the point in one English sentence, and what
 to say. The speaker notes in the PPTX are copied from this file.
 
@@ -100,18 +100,24 @@ focus on Step 1? Because once the right line is found, the AI can tell you the c
 gave the correct fix for all nine examples. The hard part is finding that line. Often the boxed line alone is
 already enough: once you see studnets in the box, you know it should be students.
 
-## Slide 11 · Results: Methods on Dataset 1 and Dataset 2 · 80 s
-**要点：** 每行是一种方法。指标：Top-1 = 排第一的截图选对；Top-3 = 正确截图在前三；MRR = 正确截图平均排得多靠前；Loc = 还框对了那一行；P / R = 精确率 / 召回率；F1 = 两者综合；ΔTop-1 = 从 Dataset 1 到 Dataset 2 的变化。原因：第一版规则只覆盖 3 种错误，OCR 还会认错引号，所以只有 14%；BM25 被长得像的窗口骗，43%；Qwen 直接看截图，所以 100% / 90.3%；训练和测试接近，没有死记硬背；真实截图上 Qwen 仍找对截图 94.5%，但框来自 OCR，所以只有 29%；小网络的线索是照我们的数据设计的，所以掉到 35%。
-**Point:** Fine-tuned Qwen is best because it reads the screenshot itself (100% / 90.3%); train ≈ test; on real screens it still finds the screenshot (94.5%), but the OCR-based box drops to 29%.
+## Slide 11 · Results: Methods on Dataset 1 and Dataset 2 · 90 s
+**要点：** 每行是一种方法。指标：Top-1 = 排第一的截图选对；Top-3 = 正确截图在前三；MRR = 正确截图平均排得多靠前；Loc = 还框对了那一行；P / R = 精确率 / 召回率；F1 = 两者综合；ΔTop-1 = 从 Dataset 1 到 Dataset 2 的变化。原因：第一版规则只覆盖 3 种错误，OCR 还会认错引号，所以只有 14%；BM25 被长得像的窗口骗，43%；Qwen 直接看截图，所以 100% / 90.3%。为什么同时给训练集和测试集：课程要求，而且对比两者能看出有没有死记硬背；训练（200）和测试（72）的分数很接近（Qwen：100 / 100，框 96.0 / 90.3；小网络 96.5 / 94.4），说明学到的是规律。真实截图上 Qwen 仍找对截图 94.5%，但框只有 29%，原因是 OCR：框是用 OCR 读出的那一行文字画的；真实 VS Code 截图里代码有颜色、字小、布局复杂，Tesseract 常常漏掉或把一行切成几段，出错行能被读成完整一行的只有 38.5%（我们的数据是 95.8%）；没有这一行就画不出框，所以下一步要让模型自己画框。小网络的线索是照我们的数据设计的，所以掉到 35%。
+**Point:** Fine-tuned Qwen is best because it reads the screenshot itself (100% / 90.3%); train ≈ test, so it learned the pattern instead of memorizing; on real screens it still finds the screenshot (94.5%), but the box drops to 29% because the box comes from OCR, which finds the causing line as a clean row in only 38.5% of real screenshots.
 **Say:** All three tables are from our report; each row is a method. Top-1 means the right screenshot is ranked
 first, Top-3 within the first three, and MRR how high it ranks on average. Loc means the box is also on the right
 line. P and R are precision and recall over all screenshots, and F1 combines them. Top left, Dataset 1: our
 first-version rules reach only 14%, because they cover three error types and OCR breaks the quotes they match.
 BM25 reaches 43%, because look-alike windows share the same words. Fine-tuned Qwen reaches 100% and 90.3%,
-because it reads the screenshot itself. Top right: training and test scores are close, so there is no memorizing.
-Bottom right, Dataset 2, real screenshots; ΔTop-1 is the change from Dataset 1. Qwen still finds the screenshot
-94.5% of the time, but the box drops to 29%, because OCR misreads real screens. Our small network drops to 35%,
-because its clues fit our generated data.
+because it reads the screenshot itself. Top right, we show training and test results side by side. The course
+asks for both, and the comparison tells us whether a model just memorized its 200 training cases. The scores are
+close: Qwen gets 100% on both, and the box 96 versus 90; the reranker 96.5 versus 94.4. So the models learned the
+pattern, not the examples. Bottom right, Dataset 2, real screenshots; ΔTop-1 is the change from Dataset 1. Qwen
+still finds the right screenshot 94.5% of the time, but the box drops to 29%. The reason is OCR. We draw the box
+on the line that OCR reads from the screenshot. Real VS Code screens have colored code, small fonts and busy
+layouts, and Tesseract often misses a line or cuts it into pieces: it reads the causing line as one clean row in
+only 38.5% of real screenshots, compared with 95.8% on our data. Without that row there is nothing to box, even
+when Qwen has found the right screenshot. That is why, next, the model should draw the box itself. Our small
+network drops to 35%, because its clues fit our generated data.
 
 ## Slide 12 · Results: Small Models on a Laptop · 70 s
 **要点：** 流程：服务器上训练 4 个模型 → 压缩成 4 位 → 在 8 GB 的 Mac 上测试。表格：T-1 = 找对截图，Loc = 框对那一行，GB = 4 位后的大小，s/fr. = Mac 上每张截图几秒；Dataset 1 = 我们的测试集，Dataset 2 = 真实截图。结论：选 Qwen3-VL-2B（Mac 上 100 / 90.3，和服务器一样，1.8 GB，2.4 秒/张）；4 位压缩不掉分；SmolVLM 太小，真实截图上接近瞎猜。SmolVLM 的 Mac 列是 "–"：我们在 Mac 上跑过，但 Mac 上的 MLX 工具对 SmolVLM 算出的结果，连不压缩都和服务器对不上，是工具的问题，所以不报告。真实截图只在服务器上测；Mac 上只确认了 Dataset 1 和服务器一致。
