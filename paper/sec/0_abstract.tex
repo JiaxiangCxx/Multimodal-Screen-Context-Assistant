@@ -1,0 +1,22 @@
+\begin{abstract}
+When a program fails, the mistake that caused it was often visible on screen minutes
+earlier, \eg a misspelled file name in a configuration file or a number entered as a
+string. Assistants that observe only the current screen cannot relate the two. We
+formalize this setting as \emph{visual causal error localization}: given the error that is
+currently displayed, retrieve the earlier frame of the user's screen history in which the
+causing line was visible, and localize that line. We build on ScreenSense, a consent-bound
+screen-memory prototype, and port it from Windows to macOS behind a shared platform
+abstraction. To evaluate the task we introduce \bench, 320 rendered episodes
+(2{,}028 frames) over eight error types with line-level annotations and hard negatives. The prototype's rule-based retrieval recovers the
+cause in only \NumRulesTopOne\% of test episodes; we attribute this to OCR, which
+reproduces the causing line verbatim in only \OcrExact\% of episodes. A learned line
+reranker over 20 features reaches \NumMlpTopOne\% top-1 accuracy, and Qwen2.5-VL-3B
+fine-tuned with LoRA ranks a cause frame first in every test episode and localizes the
+causing line in \NumLoraLoc\% of them, whereas without fine-tuning it frequently corrects
+the very typo it is asked to locate. On \OodEpisodes\ episodes built from real Visual
+Studio Code screenshots, the fine-tuned model still retrieves the cause frame first in
+\OodLoraTopOne\% of episodes, but localization drops to \OodLoraLoc\% because OCR recovers
+the causing line in only \OodOcrRowRecall\% of real screenshots. Trained the same way,
+Qwen3-VL-2B is as accurate and, in 4 bits (\OdQwenThreeSize\,GB), runs on an 8\,GB laptop at
+\OdQwenThreeFrameS\,s per frame.
+\end{abstract}

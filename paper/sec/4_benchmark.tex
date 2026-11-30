@@ -1,0 +1,57 @@
+\section{ScreenSense-Bench}
+\label{sec:bench}
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_dataset}
+  \caption{\textbf{\bench examples.} (a) One episode: the user edits files, reads
+  documentation and finally runs the program. The second frame shows the causing line
+  (\texttt{EPOCHS = "10"}) and the last frame the resulting error. (b) Annotated causing
+  lines across error types, editor themes, fonts and display scales.}
+  \label{fig:dataset}
+\end{figure*}
+
+To our knowledge, no public dataset pairs screen recordings with the earlier visual
+cause of an error. Collecting real recordings of developers' screens would, moreover,
+raise exactly the privacy concerns that ScreenSense is designed to avoid. We therefore
+render episodes programmatically, following the long tradition of synthetic text
+data~\cite{jaderberg,synthtext}, which yields exact annotations at the level of a single
+line. Every episode is stored in the format the application itself records (PNG frames
+and \texttt{metadata.json}), so the unmodified ScreenSense pipeline runs on it.
+
+\paragraph{Error types.}
+Each episode instantiates one of eight error types with randomized project names,
+identifiers, values and misspellings (swapped, dropped, doubled or substituted letters):
+a misspelled data file (\texttt{FileNotFoundError}), a misspelled import
+(\texttt{ModuleNotFoundError}), a misspelled column name (\texttt{KeyError} from pandas),
+an unparsable setting (\texttt{ValueError}), a number stored as a string
+(\texttt{TypeError}), a misspelled variable (\texttt{NameError}, with Python's
+``Did you mean'' hint in half of the episodes), a misspelled attribute
+(\texttt{AttributeError}), and an incorrect Node.js \texttt{require} path. The final
+terminal reproduces the genuine error format, including the traceback lines printed by
+Python. Only three types (missing file, missing module and Node.js \texttt{require}) match
+the patterns for which the original rules were written.
+
+\paragraph{Episode structure and hard negatives.}
+An episode contains one or two context frames (a documentation page, an \texttt{ls},
+\texttt{git status}, \texttt{pytest} or \texttt{pip} terminal, or another source file),
+the editor frame that shows the causing line (duplicated in half of the episodes, as a
+1\,fps recorder would produce), optionally the same file scrolled past the fault, one to
+three further frames, and the error frame (\cref{fig:dataset}a). Distractors are chosen
+to be lexically close to the cause: \texttt{ls} lists the \emph{correct} file name, helper
+files and READMEs mention the correct identifier, and the loader file contains the
+variable name.
+
+\paragraph{Rendering.}
+Frames are $1200$--$1440$ pixels wide and rendered at $1\times$ or, for 35\% of the
+episodes, $2\times$ (Retina) scale, with four editor themes, three terminal themes, five
+monospace fonts, font sizes of 13--18\,px, optional line-number gutters and light syntax
+highlighting (\cref{fig:dataset}b). For every frame, the annotation records whether the
+causing line is visible and, if so, its pixel bounding box.
+
+\paragraph{Splits.}
+We generate 40 episodes per error type and split them 25/6/9 into training, validation
+and test sets (\cref{tab:dataset}). The test split contains 72 episodes and 380 candidate
+frames, 29\% of which are cause frames.
+
+\input{tables/tab_dataset}

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ScreenSense Demo</title>
+<meta name="description" content="Replay of ScreenSense test episodes: which earlier screenshot caused the error on screen, and which line.">
+<style>
+  :root {
+    --bg: #f6f7f6; --surface: #ffffff; --surface-2: #eef2f0; --ink: #101820; --muted: #5b6670;
+    --line: #d5dbd8; --brand: #005035; --brand-ink: #ffffff; --gold: #a49665;
+    --pred: #1f6feb; --truth: #1a7f37; --bad: #b42318; --term-bg: #0f1720; --term-ink: #e6edf3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0e1412; --surface: #151d1a; --surface-2: #1c2622; --ink: #e8ecea; --muted: #9aa6a0;
+      --line: #2b3833; --brand: #3fa47a; --brand-ink: #06130e; --gold: #c9b98a;
+      --pred: #58a6ff; --truth: #3fb950; --bad: #f97066; --term-bg: #070b09; --term-ink: #e6edf3;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 1120px; margin: 0 auto; padding: 28px 16px 48px; }
+  header h1 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); line-height: 1.2; margin: 4px 0 10px; }
+  .eyebrow { color: var(--brand); font-weight: 700; letter-spacing: .02em; font-size: .9rem; }
+  .lead { color: var(--muted); max-width: 820px; margin: 0 0 14px; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 26px; }
+  .links a { color: var(--brand); border: 1px solid var(--line); background: var(--surface);
+             padding: 6px 12px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: .92rem; }
+  .links a:hover { border-color: var(--brand); }
+  h2 { font-size: 1.05rem; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+          background: var(--brand); color: var(--brand-ink); font-size: .85rem; flex: none; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+            padding: 18px; margin-bottom: 16px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  .chip { border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px;
+          padding: 6px 11px; font-size: .9rem; }
+  .chip[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+  .chip.fail { border-style: dashed; }
+  .grid2 { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .grid2 { grid-template-columns: 1fr; } }
+  .term { background: var(--term-bg); color: var(--term-ink); border-radius: 8px; padding: 12px 14px;
+          font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; overflow-x: auto;
+          white-space: pre-wrap; word-break: break-word; }
+  .term .cmd { color: #8bd5a8; }
+  .note { color: var(--muted); font-size: .9rem; margin: 10px 0 0; }
+  .methods { display: grid; gap: 8px; }
+  .method { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 4px 10px; text-align: left;
+            border: 1px solid var(--line); background: var(--surface-2); border-radius: 8px; padding: 9px 12px; }
+  .method[aria-pressed="true"] { border-color: var(--brand); box-shadow: inset 4px 0 0 var(--brand); }
+  .method .name { font-weight: 650; }
+  .method .about { grid-column: 1 / -1; color: var(--muted); font-size: .84rem; }
+  .badge { font-size: .8rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+  .ok { background: color-mix(in srgb, var(--truth) 16%, transparent); color: var(--truth); }
+  .half { background: color-mix(in srgb, var(--gold) 22%, transparent); color: var(--ink); }
+  .no { background: color-mix(in srgb, var(--bad) 14%, transparent); color: var(--bad); }
+  .verdict { font-weight: 650; margin: 0 0 4px; }
+  .copied code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; }
+  .strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 10px; }
+  .thumb { flex: none; width: 150px; border: 2px solid var(--line); border-radius: 8px; background: var(--surface-2);
+           padding: 0; overflow: hidden; text-align: left; position: relative; }
+  .thumb img { display: block; width: 100%; height: auto; }
+  .thumb .cap { display: flex; justify-content: space-between; gap: 6px; padding: 4px 7px; font-size: .78rem; }
+  .thumb .cap span:last-child { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .thumb[aria-current="true"] { outline: 3px solid var(--gold); outline-offset: 1px; }
+  .thumb.picked { border-color: var(--pred); }
+  .thumb.error { border-color: var(--bad); }
+  .dot { position: absolute; top: 6px; left: 6px; width: 12px; height: 12px; border-radius: 50%;
+         background: var(--truth); box-shadow: 0 0 0 2px var(--surface); }
+  .tag { position: absolute; top: 5px; right: 5px; font-size: .7rem; font-weight: 700; padding: 1px 6px;
+         border-radius: 4px; background: var(--pred); color: #fff; }
+  .tag.err { background: var(--bad); }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--muted); font-size: .85rem; margin-top: 6px; }
+  .legend i { display: inline-block; width: 18px; height: 10px; margin-right: 6px; vertical-align: middle; }
+  .viewer { position: relative; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .viewer img { display: block; width: 100%; height: auto; }
+  .box { position: absolute; border-radius: 3px; pointer-events: none; }
+  .box.pred { border: 3px solid var(--pred); background: color-mix(in srgb, var(--pred) 12%, transparent); }
+  .box.truth { border: 2px dashed var(--truth); }
+  .viewer-cap { color: var(--muted); font-size: .9rem; margin: 8px 0 0; }
+  .closeup { position: relative; height: 130px; border: 1px solid var(--line); border-radius: 8px;
+             overflow: hidden; margin-top: 12px; background: #000; }
+  .closeup[hidden] { display: none; }
+  #cu { position: absolute; inset: 0; background-repeat: no-repeat; }
+  .closeup .lbl { position: absolute; left: 8px; bottom: 6px; font-size: .75rem; font-weight: 700; color: #fff;
+                  background: rgba(0,0,0,.6); padding: 1px 6px; border-radius: 4px; }
+  footer { color: var(--muted); font-size: .88rem; margin-top: 22px; }
+  footer a { color: var(--brand); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="eyebrow">ScreenSense · ITCS 6169/8169 Computer Vision · UNC Charlotte · Group 4</div>
+    <h1>Which earlier screenshot caused this error?</h1>
+    <p class="lead">ScreenSense records only the windows you approve. When an error appears, it finds the earlier
+      screenshot that shows the line that caused it and highlights that line. This page replays test episodes from
+      our benchmark with the predictions each method actually made. No model runs in your browser.</p>
+    <nav class="links" aria-label="Project links">
+      <a href="https://github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant">Code on GitHub</a>
+      <a href="https://github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant#how-to-use-the-app">How to run the app</a>
+      <a href="https://github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant/blob/main/paper/ScreenSense_CVPR_report.pdf">Report (PDF)</a>
+      <a href="https://github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant/blob/main/presentation/ScreenSense_Final_Presentation.pdf">Slides (PDF)</a>
+    </nav>
+  </header>
+
+  <section aria-labelledby="video-h">
+    <h2 id="video-h">Watch: one-minute demo video</h2>
+    <video controls preload="metadata" playsinline poster="demo/video_poster.png"
+           style="display:block;width:100%;height:auto;border-radius:8px;background:#000"
+           aria-describedby="video-note">
+      <source src="demo/screensense_demo.mp4" type="video/mp4">
+      Your browser cannot play this video. <a href="demo/screensense_demo.mp4">Download it (MP4)</a>.
+    </video>
+    <p class="note" id="video-note">An animated replay of two test episodes with the predictions our models made
+      (recording, the error, what the original rules return, and how the fine-tuned model rewinds to the causing
+      line), then the main results. Below, step through more episodes yourself.</p>
+  </section>
+
+  <section aria-labelledby="pick-h">
+    <h2 id="pick-h"><span class="step">1</span>Pick a test episode</h2>
+    <div class="chips" id="episodes" role="group" aria-label="Test episodes"></div>
+  </section>
+
+  <div class="grid2">
+    <section aria-labelledby="err-h">
+      <h2 id="err-h"><span class="step">2</span>The error on screen now</h2>
+      <div class="term" id="term"></div>
+      <p class="note" id="err-note"></p>
+    </section>
+    <section aria-labelledby="m-h">
+      <h2 id="m-h"><span class="step">3</span>Choose a method</h2>
+      <div class="methods" id="methods" role="group" aria-label="Methods"></div>
+    </section>
+  </div>
+
+  <section aria-labelledby="hist-h">
+    <h2 id="hist-h"><span class="step">4</span>Recorded screen history and the method's answer</h2>
+    <p class="verdict" id="verdict"></p>
+    <p class="copied note" id="copied"></p>
+    <div class="strip" id="strip" role="list"></div>
+    <div class="legend">
+      <span><i style="background:var(--truth);border-radius:50%;width:10px"></i>shows the causing line (label)</span>
+      <span><i style="border:2px solid var(--pred)"></i>picked by the method</span>
+      <span><i style="border:2px solid var(--bad)"></i>the error screen</span>
+    </div>
+    <div class="viewer" id="viewer" style="margin-top:14px">
+      <img id="big" alt="">
+    </div>
+    <div class="closeup" id="closeup" hidden><div id="cu" role="img" aria-label="Close-up of the highlighted line"></div><span class="lbl">close-up</span></div>
+    <p class="viewer-cap" id="big-cap"></p>
+  </section>
+
+  <footer>
+    <p>Episodes come from the test split of ScreenSense-Bench, which we render ourselves (8 error types, 72 test
+      episodes, none seen in training). Scores next to each method are over all <span id="n-test">72</span> test
+      episodes: right screenshot / box on the causing line, in %. Boxes come from OCR text rows; on real VS Code
+      screenshots this is the main weakness (see the report). Exported with <code>python -m benchmark.make_demo</code>.</p>
+  </footer>
+</main>
+
+<script src="demo/episodes.js"></script>
+<script>
+(function () {
+  var D = window.DEMO, state = { ep: 0, method: "vlm_lora", view: null };
+  var $ = function (id) { return document.getElementById(id); };
+  function el(tag, attrs, text) {
+    var n = document.createElement(tag);
+    for (var k in attrs || {}) { if (k === "class") n.className = attrs[k]; else n.setAttribute(k, attrs[k]); }
+    if (text != null) n.textContent = text;
+    return n;
+  }
+  function badge(m) {
+    if (m.frame == null) return { cls: "no", txt: "no answer" };
+    if (m.right_line) return { cls: "ok", txt: "✓ screenshot ✓ line" };
+    if (m.right_frame) return { cls: "half", txt: "✓ screenshot ✗ line" };
+    return { cls: "no", txt: "✗ wrong screenshot" };
+  }
+  function ago(t) { return t === 0 ? "now" : Math.abs(t) + " s ago"; }
+
+  function closeup(f, boxes, W, H) {
+    var cu = $("closeup"), host = $("cu");
+    host.querySelectorAll(".box").forEach(function (n) { n.remove(); });
+    if (!boxes.length) { cu.hidden = true; return; }
+    cu.hidden = false;
+    var ref = boxes[0].b, cw = cu.clientWidth, ch = cu.clientHeight;
+    var rw = Math.min(W, Math.max(ref[2] + 320, 560)), s = cw / rw, rh = ch / s;
+    var x0 = Math.max(0, Math.min(W - rw, ref[0] + ref[2] / 2 - rw / 2));
+    var y0 = Math.max(0, Math.min(H - rh, ref[1] + ref[3] / 2 - rh / 2));
+    host.style.backgroundImage = 'url("' + f.src + '")';
+    host.style.backgroundSize = (W * s) + "px " + (H * s) + "px";
+    host.style.backgroundPosition = (-x0 * s) + "px " + (-y0 * s) + "px";
+    boxes.forEach(function (o) {
+      var pad = 4, d = el("div", { "class": "box " + o.cls });
+      d.style.left = ((o.b[0] - pad - x0) * s) + "px"; d.style.top = ((o.b[1] - pad - y0) * s) + "px";
+      d.style.width = ((o.b[2] + 2 * pad) * s) + "px"; d.style.height = ((o.b[3] + 2 * pad) * s) + "px";
+      host.appendChild(d);
+    });
+  }
+
+  function renderEpisodes() {
+    var box = $("episodes"); box.innerHTML = "";
+    D.episodes.forEach(function (e, i) {
+      var b = el("button", { "class": "chip" + (e.failure ? " fail" : ""), "aria-pressed": String(i === state.ep) },
+                 e.failure ? "Failure case: " + e.type_label : e.type_label);
+      b.onclick = function () { state.ep = i; state.view = null; render(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderError(e) {
+    var t = $("term"); t.innerHTML = "";
+    t.appendChild(el("span", { "class": "cmd" }, "$ " + e.command + "\n"));
+    t.appendChild(document.createTextNode(e.error_message));
+    var n = e.frames.length - 1;
+    $("err-note").textContent = "Recorded before the error: " + n + " screenshots of approved windows. " +
+      "The mistake: “" + e.cause_line + "” in " + e.cause_file + "." +
+      (e.failure ? " Failure case: the right screenshot is found, but the highlighted OCR row does not cover the causing line." : "");
+  }
+
+  function renderMethods(e) {
+    var box = $("methods"); box.innerHTML = "";
+    D.meta.methods.forEach(function (m) {
+      var r = e.methods[m.key], bd = badge(r);
+      var b = el("button", { "class": "method", "aria-pressed": String(m.key === state.method) });
+      b.appendChild(el("span", { "class": "name" }, m.label));
+      b.appendChild(el("span", { "class": "badge " + bd.cls }, bd.txt));
+      b.appendChild(el("span", { "class": "about" }, m.about + " · all test episodes: " + m.top1 + " / " + m.loc));
+      b.onclick = function () { state.method = m.key; state.view = null; render(); };
+      box.appendChild(b);
+    });
+  }
+
+  function renderHistory(e) {
+    var r = e.methods[state.method], label = D.meta.methods.filter(function (m) { return m.key === state.method; })[0].label;
+    var errIdx = e.frames.length - 1;
+    if (state.view == null) state.view = r.frame != null ? r.frame : errIdx;
+    var v;
+    if (r.frame == null) v = label + " returned no screenshot: nothing in the history matched its rules.";
+    else {
+      var f = e.frames[r.frame];
+      v = label + " picked screenshot " + (r.frame + 1) + " (" + f.what + ", " + Math.abs(f.t) + " s before the error): " +
+        (r.right_frame ? "right screenshot" : "wrong screenshot") +
+        (r.right_frame ? (r.right_line ? ", and the box is on the causing line." :
+          (r.box ? ", but the box misses the causing line." :
+           ", but the line it copied matches no OCR text row, so nothing is highlighted.")) : ".");
+    }
+    $("verdict").textContent = v;
+    var c = $("copied"); c.innerHTML = "";
+    if (r.copied) { c.appendChild(document.createTextNode("Line the model copied from the screenshot: ")); c.appendChild(el("code", {}, r.copied)); }
+
+    var strip = $("strip"); strip.innerHTML = "";
+    e.frames.forEach(function (f, i) {
+      var isErr = i === errIdx, picked = i === r.frame;
+      var b = el("button", { "class": "thumb" + (picked ? " picked" : "") + (isErr ? " error" : ""), role: "listitem",
+                             "aria-current": String(i === state.view),
+                             "aria-label": "Screenshot " + (i + 1) + ", " + f.what + ", " + (isErr ? "the error" : Math.abs(f.t) + " seconds before the error") +
+                               (f.is_cause ? ", shows the causing line" : "") + (picked ? ", picked by the method" : "") });
+      var img = el("img", { src: f.src, alt: "", loading: "lazy" });
+      b.appendChild(img);
+      if (f.is_cause) b.appendChild(el("span", { "class": "dot", title: "shows the causing line" }));
+      if (picked) b.appendChild(el("span", { "class": "tag" }, "picked"));
+      if (isErr) b.appendChild(el("span", { "class": "tag err" }, "error"));
+      var cap = el("span", { "class": "cap" });
+      cap.appendChild(el("span", {}, (i + 1) + " · " + ago(f.t)));
+      cap.appendChild(el("span", {}, f.what));
+      b.appendChild(cap);
+      b.onclick = function () { state.view = i; renderHistory(e); };
+      strip.appendChild(b);
+    });
+
+    var f = e.frames[state.view], W = e.size[0], H = e.size[1];
+    var viewer = $("viewer");
+    viewer.querySelectorAll(".box").forEach(function (n) { n.remove(); });
+    var big = $("big");
+    big.src = f.src;
+    big.alt = "Screenshot " + (state.view + 1) + ": " + f.what;
+    function addBox(b, cls) {
+      var pad = 4, x = b[0] - pad, y = b[1] - pad, w = b[2] + 2 * pad, h = b[3] + 2 * pad;
+      var d = el("div", { "class": "box " + cls });
+      d.style.left = (x / W * 100) + "%"; d.style.top = (y / H * 100) + "%";
+      d.style.width = (w / W * 100) + "%"; d.style.height = (h / H * 100) + "%";
+      viewer.appendChild(d);
+    }
+    var boxes = [];
+    if (state.view === r.frame && r.box) boxes.push({ b: r.box, cls: "pred" });
+    if (f.gt_box) boxes.push({ b: f.gt_box, cls: "truth" });
+    boxes.forEach(function (o) { addBox(o.b, o.cls); });
+    closeup(f, boxes, W, H);
+    var parts = ["Screenshot " + (state.view + 1) + " · " + f.what + " · " + (state.view === errIdx ? "the error" : Math.abs(f.t) + " s before the error")];
+    if (f.gt_box) parts.push("dashed green = the causing line (label)");
+    if (state.view === r.frame && r.box) parts.push("blue = the line the method highlights");
+    $("big-cap").textContent = parts.join(" · ");
+  }
+
+  function render() {
+    var e = D.episodes[state.ep];
+    renderEpisodes(); renderError(e); renderMethods(e); renderHistory(e);
+  }
+  $("n-test").textContent = D.meta.test_episodes;
+  render();
+  var timer;
+  window.addEventListener("resize", function () {
+    clearTimeout(timer);
+    timer = setTimeout(function () { renderHistory(D.episodes[state.ep]); }, 150);
+  });
+})();
+</script>
+</body>
+</html>

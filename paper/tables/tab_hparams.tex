@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\footnotesize
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.68\columnwidth}@{}}
+\toprule
+\multicolumn{2}{l}{\textbf{Learned line reranker}} \\
+Input & 20 line/frame features (Sec.~\ref{sec:method}) \\
+Architecture & MLP $20\to64\to64\to1$, ReLU, dropout 0.1 \\
+Loss & BCE with positive weight $=\#\mathrm{neg}/\#\mathrm{pos}$ \\
+Optimizer & AdamW, lr 0.003, wd 0, 60 epochs, batch 512; grid on val \\
+\midrule
+\multicolumn{2}{l}{\textbf{Qwen2.5-VL-3B-Instruct + LoRA}} \\
+LoRA & rank 16, $\alpha=32$, dropout 0.05, LLM q/k/v/o/gate/up/down \\
+Frozen & vision encoder (fp32), LLM base weights (fp16) \\
+Loss & cross-entropy on answer tokens (``yes\textbackslash n$<$line$>$'' / ``no'') \\
+Data & 951 examples: positives $\times$2, 3 hard negatives per episode \\
+Optimizer & AdamW, lr 0.0001, cosine, 10 warm-up steps, 2 epochs \\
+Batch & 4 GPUs $\times$ 4 grad.\ accumulation (Quadro RTX 5000) \\
+\bottomrule
+\end{tabular}
+\caption{Training details and hyper-parameters.}
+\label{tab:hparams}
+\end{table}

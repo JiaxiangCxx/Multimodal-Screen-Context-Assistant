@@ -1,0 +1,13 @@
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular}{@{}lr@{\hspace{6pt}}cc@{\hspace{6pt}}cc@{\hspace{6pt}}ccr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Ours, GPU} & \multicolumn{2}{c}{Real, GPU} & \multicolumn{3}{c}{Ours, Mac 4-bit} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(l){7-9}
+Backbone & GB & T-1 & Loc & T-1 & Loc & T-1 & Loc & s/fr. \\
+\midrule
+Qwen2.5-VL-3B & 3.1 & 100.0 & 90.3 & 94.5 & 29.1 & 98.6 & 88.9 & 4.9 \\
+Qwen3-VL-2B & 1.8 & 100.0 & 91.7 & 93.1 & 24.0 & 100.0 & 90.3 & 2.4 \\
+SmolVLM-500M & 0.4 & 83.3 & 72.2 & 22.9 & 2.5 & -- & -- & 1.5 \\
+SmolVLM-256M & 0.3 & 73.6 & 62.5 & 29.5 & 2.5 & -- & -- & 1.2 \\
+\bottomrule
+\end{tabular}

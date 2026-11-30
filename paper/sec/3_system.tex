@@ -1,0 +1,61 @@
+\begin{figure*}[t]
+  \centering
+  \input{figures/fig_system}
+  \caption{\textbf{System architecture.} \emph{Top:} ScreenSense records only windows the
+  user approved. A consent gate re-validates each window's identity on every frame, a
+  platform layer captures the window on Windows or macOS, and keyframes are indexed with
+  OCR in a local visual memory~$\mathcal{M}$. \emph{Bottom:} when an error appears, its
+  OCR text forms the query~$q$; every earlier frame in~$\mathcal{M}$ is scored by one of
+  the compared methods (\cref{sec:method}), and the top-ranked frame is returned with the
+  causing line highlighted.}
+  \label{fig:system}
+\end{figure*}
+
+\section{System and Problem Formulation}
+\label{sec:system}
+
+\Cref{fig:system} summarizes the system. We first describe how frames are recorded and
+indexed, and then define the task evaluated in the rest of the paper.
+
+\subsection{Consent-bound screen memory}
+
+\paragraph{Capture model.}
+ScreenSense never records a monitor or the whole desktop. The user selects individual
+windows, and each approval stores the window identifier, the owning process identifier
+and the process start time. Before and after every saved frame the recorder re-validates
+all three and stops (fail-closed) if any of them changed, so a recycled window identifier
+or a restarted program cannot inherit consent.
+
+\paragraph{Platform abstraction.}
+The original prototype implemented capture with Win32 calls and Windows Graphics Capture
+(WGC). We moved every OS call behind a small interface (window discovery, process
+identity, per-window capture) and added a macOS backend: windows are enumerated with
+Quartz, process start times are read through \texttt{libproc}, and frames are captured
+per window with \texttt{CGWindowListCreateImage}. Without the macOS Screen Recording
+permission, capturing another application is refused rather than silently storing blank
+frames. Both backends write the same recording format.
+
+\paragraph{Visual memory.}
+Frames are stored once per second as timestamped PNG files. Consecutive frames are
+compared by mean absolute difference, changed-pixel ratio and SSIM~\cite{ssim}; exact
+duplicates are removed from the keyframe index and stable periods are summarized as
+timeline events. Tesseract~\cite{tesseract} in sparse-text mode (\texttt{--psm 11})
+produces word boxes. Because sparse mode splits a code line at wide gaps (\eg
+\texttt{CSV\_PATH}~$|$~\texttt{= "x.csv"}), we merge fragments that overlap vertically
+into text rows and discard editor line numbers before a row is highlighted.
+
+\subsection{Problem formulation}
+\label{sec:task}
+
+An episode is a sequence of frames $\mathcal{E}=(F_1,\dots,F_T)$ recorded from approved
+windows, where the last frame $F_T$ displays an error. The query is the error text as the
+live assistant reads it, $q=\mathrm{OCR}(F_T)$ (Tesseract, \texttt{--psm 3}), and the
+candidate set is $\mathcal{C}=\{F_1,\dots,F_{T-1}\}$. Let $\ell^\star$ be the source line
+that introduced the fault. A candidate $F_t$ is a \emph{cause frame} if $\ell^\star$ is
+visible in it; we denote the set of cause frames by $\mathcal{C}^\star\subseteq\mathcal{C}$
+and the bounding box of $\ell^\star$ in $F_t\in\mathcal{C}^\star$ by $b^\star_t$.
+A method assigns a score $s(F)$ to every candidate, which induces a ranking, and outputs a
+box $\hat b$ for its top-ranked frame $\hat F=\arg\max_{F\in\mathcal{C}}s(F)$. Retrieval
+succeeds if $\hat F\in\mathcal{C}^\star$, and localization succeeds if, in addition,
+$\mathrm{IoU}(\hat b,b^\star_{\hat F})\ge0.5$. Methods observe only pixels and OCR output;
+they have no access to source files, execution traces or the benchmark generator.
