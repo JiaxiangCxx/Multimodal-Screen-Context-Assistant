@@ -119,11 +119,11 @@
       <source src="app/app_run.mp4" type="video/mp4">
       Your browser cannot play this video. <a href="app/app_run.mp4">Download it (MP4)</a>.
     </video>
-    <p class="note" id="app-note">A real run of our desktop app on the sample project: approve one window, record
-      it, run the program, then click <em>Find my earlier mistake</em>. Step 1 runs on the laptop: our line reranker
-      keeps the top 3 screenshots and our fine-tuned Qwen3-VL-2B (4-bit) picks the <code>config.py</code> screenshot
-      and boxes the typo (24 s here; the wait is shown 4× faster, with the real time on screen). Step 2, the
-      optional explanation by Claude, is the button under the result; real Claude answers are in the replay below.
+    <p class="note" id="app-note">A real run of our desktop app on the sample project, played 2× faster: approve one
+      window, record it, run the program, then click <em>Find my earlier mistake</em>. Step 1 runs on the laptop: our
+      line reranker keeps the top 3 screenshots and our fine-tuned Qwen3-VL-2B (4-bit) picks the
+      <code>config.py</code> screenshot and boxes the typo (24 s; model waits are shown 4× faster, with the real
+      time on screen). Step 2 is optional: after you approve exactly what is sent, Claude explains the fix (16 s).
       The editor is a small window drawn by our recording script (<code>scripts/record_app_demo.py</code>); the rest
       is the app itself, clicked by the script.</p>
   </section>

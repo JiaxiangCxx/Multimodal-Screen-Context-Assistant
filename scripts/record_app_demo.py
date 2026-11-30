@@ -12,8 +12,8 @@ sample (src/Testing_application/StudentAnalytics) with the planted typo, and a t
 the real traceback of `python main.py`. The app is run from a scratch copy of the repository, so it
 starts with an empty recordings folder, and its window list shows only this process's windows, so
 no other window on the screen appears in the video. Frames are taken with QWidget.grab(); the window
-title bars, captions and mouse pointer are drawn by this script. Waiting for the two models is shown
-4x faster, with the real time printed.
+title bars, captions and mouse pointer are drawn by this script. The video plays 2x faster (--speedup),
+waiting for the two models 4x faster with the real time printed, and the title cards at normal speed.
 """
 
 from __future__ import annotations
@@ -65,6 +65,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--out", type=Path, default=ROOT / "docs" / "app" / "app_run.mp4")
     parser.add_argument("--no-ai", action="store_true", help="stop after step 1 (nothing is sent)")
+    parser.add_argument("--speedup", type=int, default=2,
+                        help="play the normal parts this many times faster (model waits are always 4x)")
     args = parser.parse_args()
 
     from scripts.end_to_end_check import demo_texts
@@ -104,7 +106,7 @@ def main():
     files["config.py"] = config_text.split("\n", 1)[1]
     editor = Editor(files, traceback)
     dash = app_module.ScreenSense()
-    film = Film(qapp.primaryScreen().availableGeometry(), args.out, FPS, FAST)
+    film = Film(qapp.primaryScreen().availableGeometry(), args.out, FPS, FAST, args.speedup)
     director = Director(qapp, film, dash, editor, with_ai=not args.no_ai)
 
     def finish(code):

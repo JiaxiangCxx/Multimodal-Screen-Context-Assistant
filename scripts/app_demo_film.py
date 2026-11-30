@@ -105,8 +105,9 @@ class Editor(QWidget):
 class Film:
     """Composite every visible window of this process onto one desktop image and write the video."""
 
-    def __init__(self, screen, out, fps, fast):
+    def __init__(self, screen, out, fps, fast, speedup=1):
         self.screen, self.out, self.fps, self.fast = screen, Path(out), fps, fast
+        self.speedup = speedup          # playback speed of the normal parts; title cards stay at 1x
         self.w, self.h = screen.width() // 2 * 2, screen.height() // 2 * 2
         self.out.parent.mkdir(parents=True, exist_ok=True)
         self.writer = cv2.VideoWriter(str(self.out), cv2.VideoWriter_fourcc(*"avc1"), fps, (self.w, self.h))
@@ -214,7 +215,8 @@ class Film:
 
     def tick(self):
         self.tick_no += 1
-        if self.tick_no % self.speed:
+        step = self.speed if self.speed > 1 else (1 if self.card else self.speedup)
+        if self.tick_no % step:
             return
         image = self.compose().convertToFormat(QImage.Format.Format_RGB888)
         array = np.frombuffer(image.constBits(), np.uint8).reshape(self.h, image.bytesPerLine())
@@ -482,6 +484,7 @@ class Director(QObject):
         found_at = doc.find("ScreenSense", doc.characterCount(), QTextDocument.FindFlag.FindBackward)
         bar = chat.verticalScrollBar()
         if not found_at.isNull():
+            found_at.clearSelection()
             chat.setTextCursor(found_at)
             top = bar.value() + chat.cursorRect(found_at).top() - 8
             bar.setValue(max(0, top))
