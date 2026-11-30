@@ -99,3 +99,5 @@ desktop.ini
 /benchmark_ood/
 /benchmark_runs_ood/
 /ondevice_models/
+# Demo video for the GitHub Pages site
+!docs/demo/*.mp4

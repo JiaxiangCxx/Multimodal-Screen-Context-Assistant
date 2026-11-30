@@ -797,7 +797,8 @@ text_box(s, 3.2, 2.3, 9.5, 1.0, None, name="Title", anchor="b", raw_paras=(
     f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("Thank You · Questions?", 36, GREEN, True)}</a:p>'))
 text_box(s, 3.2, 3.6, 9.5, 1.2, None, name="Details", raw_paras=(
     f'<a:p><a:pPr algn="l"><a:spcAft><a:spcPts val="600"/></a:spcAft><a:buNone/></a:pPr>{runs_xml("Group 4: Rishitha Adapa, Jiaxiang Zhang, Lakshmi Deepak Chidagam", 16)}</a:p>'
-    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("Code and documentation: [GitLab link] · Report: CVPR 2026 format, 8 pages", 13, GRAY)}</a:p>'))
+    f'<a:p><a:pPr algn="l"><a:spcAft><a:spcPts val="300"/></a:spcAft><a:buNone/></a:pPr>{runs_xml("Code, report and slides: github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant", 13, GRAY)}</a:p>'
+    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("Demo (video + interactive): jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant", 13, GRAY)}</a:p>'))
 
 prs.save(str(OUT))
 print("saved", OUT, "slides:", len(prs.slides))
