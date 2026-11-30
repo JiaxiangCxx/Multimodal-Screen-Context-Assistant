@@ -1,4 +1,4 @@
-# ScreenSense: Localizing the Visual Cause of Software Errors in Screen History
+# ScreenSense: Multimodal Screen Context Assistant
 
 **Group 4 · ITCS 6169/8169 Computer Vision · UNC Charlotte · Fall 2026**
 Rishitha Adapa, Lakshmi Deepak Chidagam, Jiaxiang Zhang

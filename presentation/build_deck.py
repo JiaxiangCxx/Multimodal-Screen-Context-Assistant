@@ -356,8 +356,8 @@ s = new_slide(TITLE_BG, "Title (about 20 seconds). One sentence: ScreenSense rem
               "only the windows you approve, and when an error appears it finds the earlier screenshot that shows "
               "the line that caused it and boxes that line.")
 text_box(s, 3.2, 1.75, 9.5, 1.7, None, name="Title", anchor="b", raw_paras=(
-    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("ScreenSense: Localizing the Visual Cause", 32, GREEN, True)}</a:p>'
-    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("of Software Errors in Screen History", 32, GREEN, True)}</a:p>'))
+    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("ScreenSense: Multimodal", 32, GREEN, True)}</a:p>'
+    f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("Screen Context Assistant", 32, GREEN, True)}</a:p>'))
 text_box(s, 3.2, 3.85, 9.5, 0.35, [("t", "Rishitha Adapa, Jiaxiang Zhang, Lakshmi Deepak Chidagam")], name="Authors")
 text_box(s, 3.2, 4.3, 9.5, 0.6, None, name="Venue", raw_paras=(
     f'<a:p><a:pPr algn="l"><a:buNone/></a:pPr>{runs_xml("Group 4 · ITCS 6169/8169 Computer Vision · Final Project Presentation, Fall 2026", 13, GRAY)}</a:p>'
