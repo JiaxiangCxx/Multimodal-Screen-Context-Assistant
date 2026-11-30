@@ -137,12 +137,12 @@ model should draw the box itself. We trained only on generated data, so we want 
 the Mac only on Dataset 1. And the 2B model now runs inside our app, but we checked that only on our sample project.
 
 ## Slide 14 · Team and Contributions · 25 s
-**要点：** 每人一句：Rishitha 搭建流程、做了第一版 App 界面、录屏时的屏幕截取和 OCR；Jiaxiang 负责找出错原因（第 1 步）：做数据集、训练和测试模型；Lakshmi 搭建了完整的流程并把它做成 App。
+**要点：** 每人一句：Rishitha 搭建流程、做了第一版 App 界面、录屏时的屏幕截取和 OCR；Lakshmi 搭建了完整的流程并把它做成 App；Jiaxiang 负责找出错原因（第 1 步）：做数据集、训练和测试模型。
 **Point:** Who did what.
 **Say:** Here is who did what. Rishitha built up the pipeline, the first version of the app interface, and the
-screen capture with OCR during recording. Jiaxiang worked on finding the cause: building the datasets, and
-training and testing the models, from the small network to Qwen and the 4-bit models on the Mac. Lakshmi built the
-entire pipeline and finished it as an app.
+screen capture with OCR during recording. Lakshmi built the entire pipeline and finished it as an app. Jiaxiang
+worked on finding the cause: building the datasets, and training and testing the models, from the small network to
+Qwen and the 4-bit models on the Mac.
 
 ## Slide 15 · Thank You · Q&A
 **要点：** 结束语，以及几个常见问题的简短回答。

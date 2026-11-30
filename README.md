@@ -1,7 +1,7 @@
 # ScreenSense: Localizing the Visual Cause of Software Errors in Screen History
 
 **Group 4 · ITCS 6169/8169 Computer Vision · UNC Charlotte · Fall 2026**
-Rishitha Adapa, Jiaxiang Zhang, Lakshmi Deepak Chidagam
+Rishitha Adapa, Lakshmi Deepak Chidagam, Jiaxiang Zhang
 
 ScreenSense records only the application windows you approve. When an error appears, it finds the
 **earlier screenshot** that shows the line that caused it and **draws a box on that line**, so you do not have
@@ -131,9 +131,9 @@ writes `docs/app/app_run.mp4`.
 ## Team
 
 - **Rishitha Adapa:** built up the pipeline; first version of the app interface; screen capture with OCR during recording
+- **Lakshmi Deepak Chidagam:** built the entire pipeline and finished it as an app
 - **Jiaxiang Zhang:** finding the cause (Step 1): built the datasets (ScreenSense-Bench and the real-screenshot test);
   trained and tested the models (line reranker, Qwen + LoRA, small 4-bit models on the Mac)
-- **Lakshmi Deepak Chidagam:** built the entire pipeline and finished it as an app
 
 ## Acknowledgments
 
