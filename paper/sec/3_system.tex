@@ -27,7 +27,7 @@ all three and stops (fail-closed) if any of them changed, so a recycled window i
 or a restarted program cannot inherit consent.
 
 \paragraph{Platform abstraction.}
-The original prototype implemented capture with Win32 calls and Windows Graphics Capture
+Our first version implemented capture with Win32 calls and Windows Graphics Capture
 (WGC). We moved every OS call behind a small interface (window discovery, process
 identity, per-window capture) and added a macOS backend: windows are enumerated with
 Quartz, process start times are read through \texttt{libproc}, and frames are captured

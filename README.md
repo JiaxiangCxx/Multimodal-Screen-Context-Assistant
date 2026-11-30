@@ -20,8 +20,8 @@ to scroll back and remember what you typed.
 ## How it works
 
 1. **Find where (this project).** Input: the error on screen and the recorded screen history. Output: the
-   earlier screenshot with the causing line highlighted. Runs on your computer.
-   The original app used hand-written text rules; we replace them with learned models:
+   earlier screenshot with a box on the causing line. Runs on your computer.
+   Our first version used hand-written text rules; we replace them with learned models:
    a small line reranker and a vision-language model (Qwen-VL) fine-tuned with LoRA.
 2. **Explain how to fix (optional).** Only if you ask for AI analysis and approve the evidence, the found
    screenshot and its text are sent to a cloud model (Claude Opus 5.5, or OpenAI gpt-5-mini), which explains
@@ -36,7 +36,7 @@ models are merged, compressed to 4 bits with [MLX](https://github.com/ml-explore
 
 | | Right screenshot | Right line |
 |---|---|---|
-| Original rules, our test set (72 episodes) | 13.9% | 13.9% |
+| Our first-version rules, our test set (72 episodes) | 13.9% | 13.9% |
 | Qwen2.5-VL-3B + LoRA, our test set | 100% | 90.3% |
 | Qwen2.5-VL-3B + LoRA, real VS Code screenshots (CodeSCAN, 275 episodes) | 94.5% | 29.1% |
 | Qwen3-VL-2B + LoRA, 4-bit on an 8 GB MacBook (1.8 GB), our test set | 100% | 90.3% |
@@ -46,8 +46,8 @@ top-3 prefilter). Full tables, training-set numbers and precision/recall are in 
 
 **Limitations.** Boxes come from OCR, which finds the causing line in only 38.5% of real screenshots (95.8%
 of ours), so the right-line score drops on real screens. All training data is rendered by our generator.
-The 4-bit models were tested on the laptop only on our own test set. The desktop app still uses the
-original rules; the learned models run in the evaluation pipeline.
+The 4-bit models were tested on the laptop only on our own test set. The desktop app still uses our
+first-version rules; the learned models run in the evaluation pipeline.
 
 ## How to use the app
 
@@ -124,9 +124,16 @@ Rebuild the demo: `python -m benchmark.make_demo`; optionally `python -m benchma
 step for each episode, needs an API key; answers are saved in `docs/demo_explanations.json`) and
 `python -m benchmark.make_demo` again; then `python -m benchmark.make_demo_video`.
 
+## Team
+
+- **Rishitha Adapa:** built up the pipeline; first version of the app interface; screen capture with OCR during recording
+- **Jiaxiang Zhang:** finding the cause (Step 1): built the datasets (ScreenSense-Bench and the real-screenshot test);
+  trained and tested the models (line reranker, Qwen + LoRA, small 4-bit models on the Mac)
+- **Lakshmi Deepak Chidagam:** built the entire pipeline and finished it as an app
+
 ## Acknowledgments
 
-ScreenSense started as a Windows prototype by Lakshmi Deepak Chidagam
-([original repository](https://github.com/Lakshmi-Deepak-Chidagam/ScreenSense_Multimodal_ScreenContext)).
+Our first version of ScreenSense (Checkpoints 1–2) is a Windows prototype built by the team
+([first-version repository](https://github.com/Lakshmi-Deepak-Chidagam/ScreenSense_Multimodal_ScreenContext)).
 It builds on Qt, OpenCV, scikit-image, Tesseract OCR, PyTorch, Hugging Face Transformers and PEFT,
 Qwen2.5-VL, Qwen3-VL, SmolVLM and MLX. The real-screenshot evaluation uses CodeSCAN (Naumann et al., VISAPP 2025).

@@ -2,7 +2,7 @@
 
     python -m benchmark.make_demo            # writes docs/demo/episodes.js and docs/demo/frames/
 
-One episode per error type where the fine-tuned VLM is right and the original rules are not (when such an
+One episode per error type where the fine-tuned VLM is right and our first-version rules are not (when such an
 episode exists), plus one episode where the VLM finds the right screenshot but misplaces the box. Only our
 own rendered ScreenSense-Bench frames are exported; nothing is re-run, the page replays saved predictions.
 """
@@ -20,7 +20,7 @@ from PIL import Image
 from benchmark.common import iou, load_episodes, load_predictions
 
 METHODS = [
-    ("screensense_original", "Original rules", "The app's hand-written text rules over OCR"),
+    ("screensense_original", "First-version rules", "Our first version: hand-written text rules over OCR"),
     ("bm25", "BM25 text search", "Ranks screenshots by words shared with the error"),
     ("reranker_mlp", "Line reranker (ours)", "Small network over 20 clues per OCR line"),
     ("vlm_lora", "Qwen2.5-VL-3B + LoRA", "Fine-tuned vision-language model, GPU server"),

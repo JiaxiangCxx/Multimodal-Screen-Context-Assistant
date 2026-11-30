@@ -25,7 +25,7 @@ from benchmark.hybrid import fuse
 from benchmark.reranker import MLP, build, predict
 
 METHODS = [("random", "Random"), ("recency", "Recency"), ("bm25", "BM25 on OCR"),
-           ("screensense_original", "ScreenSense rules"),
+           ("screensense_original", "First-version rules"),
            ("reranker_logreg", "Reranker (LogReg)"), ("reranker_mlp", "Reranker (MLP)"),
            ("vlm_zeroshot", "Qwen2.5-VL-3B zero-shot"), ("vlm_lora", "Qwen2.5-VL-3B + LoRA"),
            ("hybrid", "Hybrid (MLP + LoRA)")]

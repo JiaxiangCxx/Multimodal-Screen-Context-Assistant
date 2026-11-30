@@ -23,7 +23,7 @@ error terminal itself repeat the same identifiers. Third, the query and the evid
 related causally rather than by appearance; a value such as \texttt{"32"} shares no tokens
 with the error it eventually causes.
 
-We build on ScreenSense~\cite{screensense}, a privacy-first Windows prototype that records
+We build on the first version of ScreenSense~\cite{screensense}, our privacy-first Windows prototype that records
 approved windows, selects keyframes with SSIM~\cite{ssim}, indexes them with Tesseract
 OCR~\cite{tesseract}, and retrieves earlier frames with hand-written rules. The prototype
 had no quantitative evaluation and supported only one operating system. Our contributions
@@ -31,7 +31,7 @@ are as follows.
 \begin{itemize}
 \item \textbf{A cross-platform, consent-bound system.} We place all OS-specific code
   behind a platform abstraction and add a macOS backend (Quartz per-window capture,
-  process identity via \texttt{libproc}). The backend preserves the original consent
+  process identity via \texttt{libproc}). The backend preserves the first version's consent
   model: each recording is bound to one approved window and terminates as soon as that
   window's identity changes (\cref{sec:system}).
 \item \textbf{Benchmarks.} \bench comprises 320 episodes (2{,}028 frames) over eight
@@ -39,7 +39,7 @@ are as follows.
   train/validation/test splits (\cref{sec:bench}). A second, out-of-distribution test set
   of \OodEpisodes\ episodes uses real Visual Studio Code screenshots from
   CodeSCAN~\cite{codescan} as candidate frames.
-\item \textbf{Methods and analysis.} We compare the original rules, lexical baselines,
+\item \textbf{Methods and analysis.} We compare our first-version rules, lexical baselines,
   a learned line-level reranker and Qwen2.5-VL-3B~\cite{qwen25vl}, both zero-shot and
   fine-tuned with LoRA~\cite{lora} (\cref{sec:method}). The rules recover the cause in
   only \NumRulesTopOne\% of test episodes, a failure we trace to OCR. The reranker

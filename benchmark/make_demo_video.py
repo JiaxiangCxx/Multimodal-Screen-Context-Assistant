@@ -4,7 +4,7 @@
     python -m benchmark.make_demo_video           # writes docs/demo/screensense_demo.mp4 and a poster PNG
 
 The video is an animated replay of saved predictions on ScreenSense-Bench test episodes (recording ->
-error -> what the original rules return -> the fine-tuned VLM rewinds and highlights the line), not a
+error -> what our first-version rules return -> the fine-tuned VLM rewinds and highlights the line), not a
 screen recording of the desktop app. Numbers on the summary card are read from the result files.
 """
 
@@ -170,11 +170,11 @@ def episode_scenes(v, ep, idx, root, meta):
     strip(img, thumbs, n, current=n, error_idx=n, labels=labels)
     v.hold(img, 3.2)
 
-    img, d = base(title)                      # what the original rules say
+    img, d = base(title)                      # what our first-version rules say
     screenshot(img, frames[n])
     rule_txt = ("No screenshot found: none of its text templates matches this error."
                 if rules["frame"] is None else f"Picks screenshot {rules['frame'] + 1}.")
-    side(d, "Original app: text rules", rule_txt, color=RED if not rules["right_frame"] else OKC)
+    side(d, "Our first version: text rules", rule_txt, color=RED if not rules["right_frame"] else OKC)
     strip(img, thumbs, n, current=n, error_idx=n, labels=labels)
     v.hold(img, 2.6)
 
@@ -268,7 +268,7 @@ def summary_card(v, meta, ondev, ood):
     d.text((24, 17), "ScreenSense", font=font(26, bold=True), fill=(255, 255, 255))
     d.text((200, 22), "Results", font=font(20), fill=(220, 232, 226))
     rows = [
-        ("On our 72 test episodes", f"Original rules: {by['screensense_original']['top1']}% right screenshot. "
+        ("On our 72 test episodes", f"Our first-version rules: {by['screensense_original']['top1']}% right screenshot. "
          f"Fine-tuned Qwen2.5-VL-3B: {by['vlm_lora']['top1']}% right screenshot, "
          f"{by['vlm_lora']['loc']}% right line."),
         ("On real VS Code screenshots", f"{ood['top1']:.1f}% right screenshot, but only {ood['loc']:.1f}% right "

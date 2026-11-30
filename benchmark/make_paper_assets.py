@@ -26,7 +26,7 @@ METHOD_COLORS = {
     "reranker_mlp": "#1baf7a",
     "vlm_lora": "#eda100",
 }
-SHORT = {"screensense_original": "ScreenSense rules (orig.)", "bm25": "BM25 on OCR",
+SHORT = {"screensense_original": "First-version rules", "bm25": "BM25 on OCR",
          "reranker_mlp": "Learned reranker (MLP)", "vlm_lora": "Qwen2.5-VL + LoRA"}
 INK, INK2, MUTED, GRID, AXIS, SURFACE = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#fcfcfb"
 GT_COLOR, PRED_COLOR, ERROR_COLOR = "#008300", "#2a78d6", "#d03b3b"
@@ -348,7 +348,7 @@ def fig_qualitative(out, data, runs):
 # ----------------------------------------------------------------- tables --
 
 TABLE_METHODS = [("random", "Random"), ("recency", "Recency (latest frame)"), ("bm25", "BM25 on OCR"),
-                 ("screensense_original", "ScreenSense rules~\\cite{screensense}"),
+                 ("screensense_original", "First-version rules"),
                  ("reranker_logreg", "Learned reranker (LogReg)"), ("reranker_mlp", "Learned reranker (MLP)"),
                  ("vlm_zeroshot", "Qwen2.5-VL-3B zero-shot"), ("vlm_lora", "Qwen2.5-VL-3B + LoRA"),
                  ("hybrid", "Hybrid (MLP + VLM-LoRA)")]

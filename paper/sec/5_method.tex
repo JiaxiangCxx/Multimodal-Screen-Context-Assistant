@@ -8,7 +8,7 @@ $\hat b$ for the top-ranked frame (\cref{sec:task}).
 \paragraph{Baselines.}
 \emph{Recency} ranks frames from the most recent backwards. \emph{BM25}~\cite{bm25}
 scores the OCR text of each frame against $q$ and highlights the row with the largest
-token overlap. \emph{ScreenSense rules} is the prototype's retrieval, run unchanged.
+token overlap. \emph{First-version rules} is the retrieval of our first version, run unchanged.
 Regular expressions extract the missing resource from the error, \eg the quoted name
 after \texttt{No such file or directory:}. A line is considered a possible cause if it
 assigns or imports that literal (score 100 or 85) or assigns any quoted literal that
@@ -16,7 +16,7 @@ appears in the error (score 50); frames without such a line are never returned.
 
 \paragraph{Learned line reranker.}
 For every OCR fragment $\ell$ of every candidate we compute a 20-dimensional feature
-vector $x_\ell$ in five groups: (i) the original rule score and whether the line itself
+vector $x_\ell$ in five groups: (i) the first-version rule score and whether the line itself
 resembles a traceback or a shell command; (ii) the overlap between the line's identifiers
 and those of the error, and whether the error's quoted strings occur in the line after
 quote normalization (OCR turns \texttt{"} into \texttt{\textquotedblleft} or drops it);
@@ -25,7 +25,7 @@ tokens, and between an assignment's left-hand side and the error's identifiers, 
 $\mathrm{SM}$ is the SequenceMatcher ratio, together with a near-miss indicator
 $0.75\le\mathrm{SM}<1$ that captures typos; (iv) line syntax (assignment, import, comment,
 string literal, upper-case constant, length); and (v) frame context (whether the frame
-contains a traceback, its position before the error, and the prototype's lexical
+contains a traceback, its position before the error, and the first version's lexical
 relevance). An MLP $f_\theta$ ($20\!\to\!64\!\to\!64\!\to\!1$, ReLU) predicts whether
 $\ell$ lies on the causing line, with label $y_\ell=1$ iff $\ell$ belongs to a cause frame
 and overlaps $b^\star$. We minimize the weighted binary cross-entropy

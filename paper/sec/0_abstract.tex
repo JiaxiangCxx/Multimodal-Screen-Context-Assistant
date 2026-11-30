@@ -7,7 +7,7 @@ currently displayed, retrieve the earlier frame of the user's screen history in 
 causing line was visible, and localize that line. We build on ScreenSense, a consent-bound
 screen-memory prototype, and port it from Windows to macOS behind a shared platform
 abstraction. To evaluate the task we introduce \bench, 320 rendered episodes
-(2{,}028 frames) over eight error types with line-level annotations and hard negatives. The prototype's rule-based retrieval recovers the
+(2{,}028 frames) over eight error types with line-level annotations and hard negatives. Our first version's rule-based retrieval recovers the
 cause in only \NumRulesTopOne\% of test episodes; we attribute this to OCR, which
 reproduces the causing line verbatim in only \OcrExact\% of episodes. A learned line
 reranker over 20 features reaches \NumMlpTopOne\% top-1 accuracy, and Qwen2.5-VL-3B

@@ -15,7 +15,7 @@ METHODS = [
     ("random", "Random"),
     ("recency", "Recency (last frame)"),
     ("bm25", "BM25 on OCR"),
-    ("screensense_original", "ScreenSense rules (original)"),
+    ("screensense_original", "First-version rules"),
     ("reranker_logreg", "Learned reranker (LogReg)"),
     ("reranker_mlp", "Learned reranker (MLP)"),
     ("vlm_zeroshot", "Qwen2.5-VL-3B zero-shot"),

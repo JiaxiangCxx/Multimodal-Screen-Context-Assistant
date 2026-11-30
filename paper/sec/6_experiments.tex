@@ -35,7 +35,7 @@ is evaluated once.
 \Cref{tab:main} compares all methods on the test split. Lexical evidence alone is
 insufficient. \emph{Recency} never ranks the cause first, and BM25 reaches only \NumBmtfTopOne\%
 top-1 accuracy because the error terminal, helper files and READMEs repeat the
-identifiers of the causing line. The original rules are precise but recover the cause in
+identifiers of the causing line. Our first-version rules are precise but recover the cause in
 only \NumRulesTopOne\% of episodes. Learning to combine weak cues helps substantially: the
 linear reranker reaches \NumLogregTopOne\% and the MLP \NumMlpTopOne\% top-1 accuracy, with
 \NumMlpLoc\% Loc@.5. Zero-shot, Qwen2.5-VL reads the screenshots directly and ranks a cause
@@ -61,7 +61,7 @@ type.
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\linewidth]{figures/fig_qualitative}
-  \caption{\textbf{Qualitative results} on test episodes for which the original rules
+  \caption{\textbf{Qualitative results} on test episodes for which our first-version rules
   return no frame. Left: the error visible to the user. Right: the earlier frame ranked
   first by the fine-tuned VLM, with the predicted line (blue) and the annotation (dashed
   green); times are relative to the error. In the first two rows the frame is correct but the box covers
@@ -78,7 +78,7 @@ right, but Tesseract missed or split the line, so it cannot be mapped to a box.
 \input{tables/tab_ablation}
 
 \paragraph{Why the rules fail.}
-The original rules return a frame in only \NumRulesTopOne\% of test episodes, all of them
+Our first-version rules return a frame in only \NumRulesTopOne\% of test episodes, all of them
 correct (precision \NumRulesPrec\%). Tesseract reproduces the causing line exactly in only
 \OcrExact\% of episodes despite \OcrCharAcc\% character accuracy, and the straight quotes
 the regular expressions require survive in only \OcrQuotes\%. Long error lines also wrap,

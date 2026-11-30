@@ -36,9 +36,9 @@ the machine; localization itself can stay on the device (\cref{tab:ondevice}).
 \label{sec:conclusion}
 
 We formalized a practical question, ``which earlier frame caused this error?'', as visual
-causal error localization, extended the ScreenSense prototype to both Windows and macOS,
-and introduced \bench to measure progress. Rule-based retrieval over OCR, on which the
-prototype relied, is brittle where it matters. Learned scoring resolves most of these failures, and a 3B-parameter
+causal error localization, extended our ScreenSense prototype to both Windows and macOS,
+and introduced \bench to measure progress. Rule-based retrieval over OCR, on which our
+first version relied, is brittle where it matters. Learned scoring resolves most of these failures, and a 3B-parameter
 vision-language model fine-tuned with LoRA in \LoraMinutes\ minutes retrieves a cause
 frame in every test episode and localizes the causing line in \NumLoraLoc\%. On real Visual
 Studio Code screenshots, its retrieval largely transfers (\OodLoraTopOne\% top-1) while
