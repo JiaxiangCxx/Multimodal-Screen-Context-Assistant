@@ -8,6 +8,7 @@ The GUI must obtain explicit consent before calling this function.
 import base64
 import hashlib
 import hmac
+import os
 import re
 import threading
 from pathlib import Path
@@ -16,12 +17,42 @@ from PySide6.QtCore import QByteArray, QBuffer, QIODevice
 from PySide6.QtGui import QImageReader
 
 
-MODEL = "gpt-5-mini-2025-08-07"
+MODEL = "gpt-5-mini-2025-08-07"          # OpenAI backend; the Claude backend is in ai_request_claude.py
+DEFAULT_QUESTION = "Explain the problem shown in this evidence and suggest fixes."
 MAX_IMAGE_BYTES = 10 * 1024 * 1024
 MAX_IMAGE_PIXELS = 20_000_000
 MAX_OCR_CHARS = 40_000
 
 _request_lock = threading.Lock()
+
+
+def ai_provider():
+    """'anthropic' or 'openai'.
+
+    SCREENSENSE_AI_PROVIDER (anthropic/claude or openai) overrides. Otherwise Claude is used when
+    Anthropic credentials are configured, and OpenAI when they are not.
+    """
+    choice = os.environ.get("SCREENSENSE_AI_PROVIDER", "").strip().lower()
+    if choice in ("anthropic", "claude"):
+        return "anthropic"
+    if choice == "openai":
+        return "openai"
+    if (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")
+            or (Path.home() / ".config" / "anthropic").exists()):
+        return "anthropic"
+    return "openai"
+
+
+def provider_label():
+    """Name shown in consent dialogs and status text."""
+    return "Anthropic (Claude)" if ai_provider() == "anthropic" else "OpenAI"
+
+
+def active_model():
+    if ai_provider() == "anthropic":
+        from .ai_request_claude import MODEL as CLAUDE_MODEL
+        return CLAUDE_MODEL
+    return MODEL
 
 
 class AIRequestValidationError(ValueError):
@@ -157,7 +188,7 @@ def validate_approved_evidence(evidence):
 
 def build_ai_input(validated, question=None, history=None):
     """Construct a request from newly consented evidence and bounded chat history."""
-    question = question or "Explain the problem shown in this evidence and suggest fixes."
+    question = question or DEFAULT_QUESTION
     if not isinstance(question, str) or not question.strip() or len(question) > 2000:
         raise AIRequestValidationError("Question must contain 1 to 2000 characters.")
     if history is None:
@@ -220,6 +251,11 @@ def analyze_approved_evidence(
     try:
         validated = validate_approved_evidence(evidence)
         instructions, request_input = build_ai_input(validated, question=question, history=history)
+
+        if client is None and ai_provider() == "anthropic":
+            from .ai_request_claude import analyze as claude_analyze
+            return claude_analyze(validated, instructions, question or DEFAULT_QUESTION,
+                                  request_input[:-1], AIRequestError)
 
         if client is None:
             from openai import OpenAI

@@ -87,6 +87,9 @@
   #cu { position: absolute; inset: 0; background-repeat: no-repeat; }
   .closeup .lbl { position: absolute; left: 8px; bottom: 6px; font-size: .75rem; font-weight: 700; color: #fff;
                   background: rgba(0,0,0,.6); padding: 1px 6px; border-radius: 4px; }
+  .answer { background: var(--surface-2); border-left: 4px solid var(--brand); border-radius: 8px;
+            padding: 12px 16px; white-space: pre-wrap; margin-top: 10px; }
+  section[hidden] { display: none; }
   footer { color: var(--muted); font-size: .88rem; margin-top: 22px; }
   footer a { color: var(--brand); }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
@@ -153,6 +156,16 @@
     </div>
     <div class="closeup" id="closeup" hidden><div id="cu" role="img" aria-label="Close-up of the highlighted line"></div><span class="lbl">close-up</span></div>
     <p class="viewer-cap" id="big-cap"></p>
+  </section>
+
+  <section aria-labelledby="fix-h" id="fix" hidden>
+    <h2 id="fix-h"><span class="step">5</span>Step 2 (optional): ask the AI how to fix it</h2>
+    <p class="note" style="margin-top:0">Only after the user approves, the app sends the screenshot found in
+      Step 1 and its OCR text to a cloud AI model (Claude or OpenAI, whichever key is configured). This answer
+      was produced with the app's own request code (<code>src/ai_request.py</code>) and saved; nothing is sent
+      from this page.</p>
+    <div class="answer" id="answer"></div>
+    <p class="note" id="answer-meta"></p>
   </section>
 
   <footer>
@@ -297,9 +310,18 @@
     $("big-cap").textContent = parts.join(" · ");
   }
 
+  function renderFix(e) {
+    var x = e.explanation;
+    $("fix").hidden = !x;
+    if (!x) return;
+    $("answer").textContent = x.answer.replace(/\*\*/g, "").replace(/`/g, "");
+    $("answer-meta").textContent = "Model: " + x.model + " · screenshot " + (x.screenshot + 1) +
+      " sent with its OCR text · generated " + x.date + ".";
+  }
+
   function render() {
     var e = D.episodes[state.ep];
-    renderEpisodes(); renderError(e); renderMethods(e); renderHistory(e);
+    renderEpisodes(); renderError(e); renderMethods(e); renderHistory(e); renderFix(e);
   }
   $("n-test").textContent = D.meta.test_episodes;
   render();

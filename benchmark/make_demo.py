@@ -89,6 +89,15 @@ def main():
     if misses:
         chosen.append(export(misses[0], preds, out, failure=True))
 
+    answers = out.parent / "demo_explanations.json"   # Step 2 answers saved by benchmark.demo_explain
+    if answers.exists():
+        saved = json.loads(answers.read_text())
+        for c in chosen:
+            if c["name"] in saved:
+                a = saved[c["name"]]
+                c["explanation"] = {"answer": a["answer"], "model": a["model"], "date": a["date"],
+                                    "screenshot": a["screenshot"]}
+
     def pct(k, field):
         return round(100 * sum(v(e, k)[field] for e in episodes) / len(episodes), 1)
 

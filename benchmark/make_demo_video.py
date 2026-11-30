@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 import cv2
@@ -21,9 +22,13 @@ from PIL import Image, ImageDraw, ImageFont
 W, H, FPS = 1280, 720, 15
 GREEN, GOLD, INK, MUTED = (0, 80, 53), (164, 150, 101), (16, 24, 32), (91, 102, 112)
 BG, PANEL, BLUE, RED, OKC = (246, 247, 246), (255, 255, 255), (31, 111, 235), (180, 35, 24), (26, 127, 55)
-SHOT = (24, 84, 832, 520)          # x, y, w, h of the large screenshot
+TOP = 40
+SHOT = (24, TOP, 832, 520)         # x, y, w, h of the large screenshot
 SIDE_X, SIDE_W = 884, 372
+STRIP_Y = TOP + 520 + 28
+LABEL = ""                         # episode label drawn at the top of the side panel
 FONT_DIR = Path("/System/Library/Fonts")
+CODE_LINE = re.compile(r"^([A-Za-z_][\w.\[\]'\"]*\s*=\s*\S.*|import \S.*|from \S+ import .*|(const|let|var) .*require\(.*)$")
 
 
 def font(size, bold=False, mono=False):
@@ -73,16 +78,21 @@ class Video:
 
 
 def base(title):
+    global LABEL
+    LABEL = title
     img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-    d.rectangle([0, 0, W, 64], fill=GREEN)
-    d.text((24, 17), "ScreenSense", font=font(26, bold=True), fill=(255, 255, 255))
-    d.text((200, 22), title, font=font(20), fill=(220, 232, 226))
-    return img, d
+    return img, ImageDraw.Draw(img)
 
 
-def side(d, heading, body, y=96, mono=None, color=INK):
-    d.rounded_rectangle([SIDE_X - 12, 84, W - 16, 604], radius=12, fill=PANEL, outline=(213, 219, 216))
+def rec(d):
+    d.ellipse([W - 104, TOP + 17, W - 90, TOP + 31], fill=RED)
+    d.text((W - 84, TOP + 14), "REC", font=font(16, bold=True), fill=RED)
+
+
+def side(d, heading, body, y=None, mono=None, color=INK):
+    d.rounded_rectangle([SIDE_X - 12, TOP, W - 16, TOP + SHOT[3]], radius=12, fill=PANEL, outline=(213, 219, 216))
+    d.text((SIDE_X, TOP + 14), LABEL, font=font(15), fill=MUTED)
+    y = TOP + 44 if y is None else y
     y = text_block(d, SIDE_X, y, heading, font(24, bold=True), SIDE_W - 12, fill=GREEN) + 8
     if body:
         y = text_block(d, SIDE_X, y, body, font(19), SIDE_W - 12, fill=color) + 8
@@ -111,7 +121,7 @@ def strip(img, thumbs, upto, current=None, picked=None, error_idx=None, labels=(
     d = ImageDraw.Draw(img)
     tw, th, gap = 132, 82, 12
     x = 24
-    y = 616
+    y = STRIP_Y
     for i, t in enumerate(thumbs[:upto + 1]):
         img.paste(t, (x, y))
         color = (200, 206, 203)
@@ -149,8 +159,7 @@ def episode_scenes(v, ep, idx, root, meta):
         screenshot(img, frames[i])
         side(d, "Recording…", f"Screenshot {i + 1}: {ep['frames'][i]['what']}.\nNothing is wrong yet, "
              "and nothing leaves the computer.")
-        d.ellipse([W - 112, 23, W - 94, 41], fill=(240, 68, 56))
-        d.text((W - 86, 20), "REC", font=font(20, bold=True), fill=(255, 255, 255))
+        rec(d)
         strip(img, thumbs, i, current=i, labels=labels)
         v.hold(img, 1.3)
 
@@ -206,8 +215,49 @@ def episode_scenes(v, ep, idx, root, meta):
             v.hold(img, 1 / FPS)
         side(d, "The mistake, found", f"The error came from this line, typed {abs(f['t'])} s earlier:",
              mono=ep["cause_line"])
-        d.text((SIDE_X, 520), "Often the highlighted line is enough to fix it.", font=font(17), fill=MUTED)
-        v.hold(img, 3.2)
+        v.hold(img, 3.0)
+    else:
+        rw = None
+
+    x = ep.get("explanation")                 # Step 2: the app's AI analysis, answer saved by demo_explain
+    if x:
+        crop = (tx, ty, rw, rh) if rw else None
+        img, d = base(title)
+        screenshot(img, frames[p], crop=crop, boxes=boxes)
+        api = "the Claude API" if x["model"].startswith("claude") else "the OpenAI API"
+        pretty = {"claude-opus-5-5": "Claude Opus 5.5"}.get(x["model"], x["model"].split("-2025")[0])
+        y = side(d, "Step 2 (optional): how to fix it", "Only if the user asks and approves, ScreenSense sends "
+                 f"this screenshot and its text to {api} ({pretty}).")
+        d.rounded_rectangle([SIDE_X, y + 8, SIDE_X + 290, y + 52], radius=8, fill=GREEN)
+        d.text((SIDE_X + 18, y + 19), "Approve Selected Evidence", font=font(17, bold=True), fill=(255, 255, 255))
+        strip(img, thumbs, n, current=p, picked=p, error_idx=n, labels=labels)
+        v.hold(img, 3.0)
+
+        answer = "\n".join(l.rstrip() for l in x["answer"].replace("**", "").replace("`", "").splitlines()
+                           if l.strip())
+        img, d = base(title)
+        sx, sy, sw, sh = SHOT
+        d.rounded_rectangle([sx, sy, sx + sw, sy + sh], radius=12, fill=PANEL, outline=(213, 219, 216))
+        d.text((sx + 28, sy + 22), "AI explanation", font=font(26, bold=True), fill=GREEN)
+        d.text((sx + 28, sy + 58), f"{x['model']} · answer to the user's question, with the approved screenshot",
+               font=font(15), fill=MUTED)
+        for size in (23, 21, 19, 17, 15):
+            if len(wrap(d, answer, font(size), sw - 56)) * (size + 8) + 24 <= sh - 120:
+                break
+        y = sy + 100
+        for line in answer.splitlines():
+            if CODE_LINE.match(line.strip()):      # the corrected line: monospace on a green tint
+                y += 10
+                f = font(size - 2, mono=True)
+                d.rounded_rectangle([sx + 22, y - 4, sx + sw - 22, y + size + 6], radius=6, fill=(225, 240, 231))
+                d.text((sx + 32, y), line.strip(), font=f, fill=GREEN)
+                y += size + 18
+            else:
+                y = text_block(d, sx + 28, y, line, font(size), sw - 56, gap=8)
+        side(d, "Step 2: the answer", "The cause and the corrected line, from the app's own request code "
+             "(src/ai_request.py). Generated once and saved for this demo.")
+        strip(img, thumbs, n, current=p, picked=p, error_idx=n, labels=labels)
+        v.hold(img, min(10.0, max(5.0, 3.0 + 0.07 * len(answer.split()))))
 
 
 def summary_card(v, meta, ondev, ood):

@@ -1,6 +1,7 @@
 # macOS dependencies (Apple Silicon / Intel, macOS 12+).
 # Windows uses requirements.txt. Only pins with prebuilt macOS wheels are used here.
 annotated-types==0.8.0
+anthropic==2.14.0
 anyio==4.16.0
 h11==0.16.0
 httpcore2==2.16.2

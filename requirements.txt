@@ -1,4 +1,5 @@
 annotated-types==0.8.0
+anthropic==2.14.0
 anyio==4.16.0
 h11==0.16.0
 httpcore2==2.16.2

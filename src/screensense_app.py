@@ -22,6 +22,7 @@ from .ai_request import (
     analyze_approved_evidence,
     validate_approved_evidence,
     AIRequestValidationError,
+    provider_label,
 )
 from .temporal_events import read_temporal_events
 from .ocr_engine import read_ocr_index
@@ -1227,7 +1228,7 @@ class ScreenSense(QMainWindow):
         if chat:
             notice = (
                 "The next request will send the evidence you just approved "
-                "and your question to OpenAI."
+                f"and your question to {provider_label()}."
             )
             if self.active_ai_history:
                 notice += (
@@ -1255,7 +1256,7 @@ class ScreenSense(QMainWindow):
         self.ai_worker.finished.connect(self.ai_analysis_finished)
 
         self.processing_status.setText(
-            "AI analysis: contacting OpenAI..."
+            f"AI analysis: contacting {provider_label()}..."
         )
 
         self.ai_worker.start()

@@ -504,9 +504,10 @@ s = content("How ScreenSense Helps: Find, Then Explain",
             "earlier screenshot and highlights the causing line, on the user's computer. The original app does this "
             "with hand-written regular expressions that pull a missing file or module name out of the error; this "
             "project replaces them with learned models and measures them. Step 2 is optional: after the user clicks "
-            "AI analysis and agrees in a consent dialog, the found screenshot and its OCR text are sent to the OpenAI "
-            "API (gpt-5-mini), which explains the error and how to fix it. Step 2 is the same whichever Step 1 method "
-            "is used, and we did not evaluate it.")
+            "AI analysis and agrees in a consent dialog, the found screenshot and its OCR text are sent to a cloud "
+            "model, Claude Opus 5.5 through the Claude API or gpt-5-mini through the OpenAI API, whichever key is "
+            "set. It explains the error and how to fix it; the demo video shows its answers. Step 2 is the same "
+            "whichever Step 1 method is used, and we did not evaluate it.")
 flow_boxes(s, 0.6, 1.95, ["Step 1: Find where", "Step 2: Explain how to fix"], w=5.6, h=0.6, gap=0.93, size=16)
 text_box(s, 0.6, 2.8, 5.6, 3.3, [
     "**Input:** the error on screen + the recorded screen history",
@@ -518,7 +519,7 @@ text_box(s, 0.6, 2.8, 5.6, 3.3, [
 ], name="Step 1")
 text_box(s, 7.13, 2.8, 5.6, 3.3, [
     "**Optional:** only if the user clicks “AI analysis” and agrees",
-    "Sends the found screenshot and its text to the OpenAI API (gpt-5-mini)",
+    "Sends the found screenshot and its text to Claude (Claude Opus 5.5) or OpenAI (gpt-5-mini)",
     "**Output:** why the error happened and how to fix it; the user can ask follow-up questions",
     "The same for every Step 1 method; not part of our evaluation",
 ], name="Step 2")

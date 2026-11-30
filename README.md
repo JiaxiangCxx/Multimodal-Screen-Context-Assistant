@@ -24,8 +24,9 @@ to scroll back and remember what you typed.
    The original app used hand-written text rules; we replace them with learned models:
    a small line reranker and a vision-language model (Qwen-VL) fine-tuned with LoRA.
 2. **Explain how to fix (optional).** Only if you ask for AI analysis and approve the evidence, the found
-   screenshot and its text are sent to a cloud model, which explains the error. Often the highlighted line
-   is already enough.
+   screenshot and its text are sent to a cloud model (Claude Opus 5.5, or OpenAI gpt-5-mini), which explains
+   the cause and gives the corrected line. The demo video and page show real answers produced this way.
+   Often the highlighted line is already enough.
 
 **Where each part runs.** Models are trained on a university GPU server (8× Quadro RTX 5000). The fine-tuned
 models are merged, compressed to 4 bits with [MLX](https://github.com/ml-explore/mlx) and tested on an
@@ -82,8 +83,10 @@ pipeline): `.venv/bin/python -m scripts.end_to_end_check`
 4. In *Search your previous recordings*, choose which sessions may be searched and click
    **Approve Local Search**.
 5. Review the earlier screenshot with the highlighted line.
-6. Optional: approve the evidence (**Approve Selected Evidence**) to get an AI explanation. This needs an
-   `OPENAI_API_KEY` environment variable.
+6. Optional: approve the evidence (**Approve Selected Evidence**) to get an AI explanation. Set one key as an
+   environment variable before starting the app: `ANTHROPIC_API_KEY` (Claude, used when set) or
+   `OPENAI_API_KEY`. `SCREENSENSE_AI_PROVIDER=openai` or `=anthropic` forces one. The consent dialog names
+   the service the evidence goes to.
 
 ### Try it with the sample project
 
@@ -117,7 +120,9 @@ The benchmark data, model weights and the CodeSCAN screenshots are not in the re
 regenerated with `python -m benchmark.generate_bench`, and CodeSCAN (academic use only) is fetched by the
 scripts in `benchmark/codescan_fetch/`. See [benchmark/README.md](benchmark/README.md).
 
-Rebuild the demo: `python -m benchmark.make_demo`, then `python -m benchmark.make_demo_video`.
+Rebuild the demo: `python -m benchmark.make_demo`; optionally `python -m benchmark.demo_explain` (asks the AI
+step for each episode, needs an API key; answers are saved in `docs/demo_explanations.json`) and
+`python -m benchmark.make_demo` again; then `python -m benchmark.make_demo_video`.
 
 ## Acknowledgments
 
