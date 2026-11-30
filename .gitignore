@@ -5,6 +5,9 @@
 
 # Python virtual environments
 .venv/
+
+# Project-local tools installed by Install_ScreenSense.command (e.g. Tesseract)
+.tools/
 venv/
 env/
 

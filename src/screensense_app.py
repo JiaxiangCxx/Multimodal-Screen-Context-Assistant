@@ -1,10 +1,7 @@
 """ScreenSense polished dark dashboard. Only explicit window approval is functional."""
-import ctypes
 import sys
-import ctypes.wintypes
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QSystemTrayIcon, QMenu
-from ctypes import wintypes
 from pathlib import Path
 from PySide6.QtCore import Qt, QTimer, QPointF, QSize, QFileInfo, QThread, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QLinearGradient, QFont, QIcon
@@ -16,7 +13,8 @@ from .single_frame_capture import capture_one_frame, CaptureDenied
 from .workflow.multi_window_coordinator import MultiWindowCoordinator
 from .recording_library import list_sessions, delete_session, export_mp4, LibraryError
 from .window_discovery import discover_windows, validate_approved_window
-from .process_identity import get_process_creation_time
+from .process_identity import get_process_creation_time, get_process_executable
+from .platform_support import UI_FONT_FAMILY
 from PySide6.QtGui import QPixmap
 from .intelligence_pipeline import process_session, read_selected_keyframes
 from .ai_consent_dialog import AIConsentDialog
@@ -64,7 +62,7 @@ QListWidget::item:selected{background:#175AAB;color:white}
 QScrollArea{border:none;background:#071225}
 QScrollBar:vertical{background:#0B1A2D;width:9px}
 QScrollBar::handle:vertical{background:#31537D;border-radius:4px}
-'''
+'''.replace("'Segoe UI'", f"'{UI_FONT_FAMILY}'")
 
 def label(value,role=None,style=None):
     w=QLabel(value);w.setWordWrap(True)
@@ -79,25 +77,26 @@ def column(parent,margins=(18,16,18,16),gap=10):
     l=QVBoxLayout(parent);l.setContentsMargins(*margins);l.setSpacing(gap);return l
 
 def icon_for_pid(pid):
-    """Best-effort real Windows application icon; never guess an icon from a title."""
-    if sys.platform != 'win32':return QIcon()
-    PROCESS_QUERY_LIMITED_INFORMATION=0x1000
-    kernel=ctypes.WinDLL('kernel32',use_last_error=True)
-    kernel.OpenProcess.argtypes=[wintypes.DWORD,wintypes.BOOL,wintypes.DWORD]
-    kernel.OpenProcess.restype=wintypes.HANDLE
-    kernel.QueryFullProcessImageNameW.argtypes=[wintypes.HANDLE,wintypes.DWORD,wintypes.LPWSTR,ctypes.POINTER(wintypes.DWORD)]
-    kernel.QueryFullProcessImageNameW.restype=wintypes.BOOL
-    kernel.CloseHandle.argtypes=[wintypes.HANDLE]
-    kernel.CloseHandle.restype=wintypes.BOOL
-    handle=kernel.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION,False,int(pid))
-    if not handle:return QIcon()
+    """Best-effort real application icon; never guess an icon from a title."""
     try:
-        buf=ctypes.create_unicode_buffer(32768);size=wintypes.DWORD(len(buf))
-        if not kernel.QueryFullProcessImageNameW(handle,0,buf,ctypes.byref(size)):return QIcon()
-        executable=Path(buf.value)
-        if not executable.is_file():return QIcon()
-        return QFileIconProvider().icon(QFileInfo(str(executable)))
-    finally:kernel.CloseHandle(handle)
+        path=get_process_executable(int(pid))
+    except (OSError,ValueError,TypeError):
+        return QIcon()
+    if not path:return QIcon()
+    executable=Path(path)
+    if sys.platform=='darwin':
+        # Use the enclosing .app bundle so Finder's application icon is shown.
+        bundle=next((p for p in executable.parents if p.suffix=='.app'),None)
+        if bundle is not None:executable=bundle
+    if not executable.exists():return QIcon()
+    return QFileIconProvider().icon(QFileInfo(str(executable)))
+
+
+def open_in_file_manager(path):
+    """Open a folder in Explorer (Windows) or Finder (macOS)."""
+    from PySide6.QtCore import QUrl
+    from PySide6.QtGui import QDesktopServices
+    return QDesktopServices.openUrl(QUrl.fromLocalFile(str(path)))
 
 class WaveHeader(QWidget):
     def __init__(self):super().__init__();self.setMinimumHeight(115)
@@ -1329,8 +1328,7 @@ class ScreenSense(QMainWindow):
     def open_history_folder(self):
         s=self.selected_history()
         if s:
-            import os
-            os.startfile(str(s.path)) if sys.platform=='win32' else None
+            open_in_file_manager(s.path)
 
     def delete_history(self):
         s=self.selected_history()
@@ -1805,7 +1803,11 @@ class ScreenSense(QMainWindow):
         self.hotkey_hwnd = None
 
         if sys.platform != "win32":
+            # macOS: no global hotkey (it would need Accessibility access);
+            # the menu-bar icon and floating assistant remain available.
             return
+
+        import ctypes
 
         MOD_ALT = 0x0001
         MOD_CONTROL = 0x0002
@@ -1839,6 +1841,8 @@ class ScreenSense(QMainWindow):
             and event_type == b"windows_generic_MSG"
             and getattr(self, "hotkey_registered", False)
         ):
+            import ctypes.wintypes
+
             msg = ctypes.wintypes.MSG.from_address(
                 int(message)
             )
@@ -1860,6 +1864,8 @@ class ScreenSense(QMainWindow):
             sys.platform == "win32"
             and getattr(self, "hotkey_registered", False)
         ):
+            import ctypes
+
             ctypes.windll.user32.UnregisterHotKey(
                 self.hotkey_hwnd,
                 self.hotkey_id

@@ -8,14 +8,25 @@ from pathlib import Path
 from src.temporal_events import _evidence_path
 
 
+_PROJECT_ROOT = Path(__file__).resolve().parent.parent
+
+# Checked in order when SCREENSENSE_TESSERACT is unset and tesseract is not on PATH.
+_TESSERACT_FALLBACKS = (
+    Path(r'C:\Program Files\Tesseract-OCR\tesseract.exe'),        # Windows installer
+    _PROJECT_ROOT / '.tools' / 'tesseract' / 'bin' / 'tesseract',   # project-local (conda-forge)
+    Path('/opt/homebrew/bin/tesseract'),                           # Homebrew, Apple Silicon
+    Path('/usr/local/bin/tesseract'),                              # Homebrew, Intel
+    Path('/usr/bin/tesseract'),                                    # Linux packages
+)
+
+
 def _tesseract_binary():
     candidate = os.environ.get('SCREENSENSE_TESSERACT') or shutil.which('tesseract')
     if not candidate:
-        standard = Path(r'C:\Program Files\Tesseract-OCR\tesseract.exe')
-        if standard.is_file():
-            candidate = str(standard)
+        candidate = next((str(p) for p in _TESSERACT_FALLBACKS if p.is_file()), None)
     if not candidate or not Path(candidate).is_file():
-        raise RuntimeError('Tesseract OCR not found. Install Tesseract and add it to PATH, or set SCREENSENSE_TESSERACT to tesseract.exe.')
+        raise RuntimeError('Tesseract OCR not found. Install Tesseract and add it to PATH, '
+                           'or set SCREENSENSE_TESSERACT to the tesseract executable.')
     return str(candidate)
 
 

@@ -15,6 +15,7 @@ import time
 import uuid
 
 from .approval_manager import ApprovalManager
+from .platform_support import capture_supported, default_capture_factory
 
 
 class RecordingError(RuntimeError):
@@ -91,8 +92,10 @@ class RecordingController:
 
     def run(self):
         """Blocking call: invoke in a worker, never on the GUI thread."""
-        if sys.platform != 'win32' and self.capture_factory is None:
-            raise RecordingError('Windows required')
+        if self.capture_factory is None:
+            supported, reason = capture_supported()
+            if not supported:
+                raise RecordingError(reason)
         if not self.manager.is_authorized(self.hwnd):
             raise RecordingError('Selected window is not approved')
         approval = next((a for a in self.manager.snapshot() if a.hwnd == self.hwnd), None)
@@ -101,8 +104,10 @@ class RecordingController:
         self._approved_identity = approval
         factory = self.capture_factory
         if factory is None:
-            from windows_capture import WindowsCapture
-            factory = WindowsCapture
+            try:
+                factory = default_capture_factory()
+            except (ImportError, RuntimeError) as exc:
+                raise RecordingError(str(exc)) from exc
         # Explicit HWND binding; no monitor or desktop fallback.
         try:
             capture = factory(cursor_capture=False, monitor_index=None,

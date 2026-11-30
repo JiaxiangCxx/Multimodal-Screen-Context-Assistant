@@ -11,6 +11,7 @@ import time
 from pathlib import Path
 
 from src.approval_manager import ApprovalManager
+from src.platform_support import PLATFORM_NAME, capture_supported
 from src.process_identity import get_process_creation_time
 from src.window_discovery import discover_windows, validate_approved_window
 from src.workflow.multi_window_coordinator import MultiWindowCoordinator
@@ -86,12 +87,13 @@ def inspect_results(coordinator, selected):
 
 
 def main():
-    if sys.platform != 'win32':
-        print('Native Windows Graphics Capture validation requires Windows.')
+    supported, reason = capture_supported()
+    if not supported:
+        print(f'Native window capture is unavailable on {PLATFORM_NAME}: {reason}')
         return 2
     print('ScreenSense manual native two-window validation')
     print('WARNING: Captured window contents are stored as original PNG files.')
-    print('Use only non-sensitive test windows (e.g., blank Notepad and Paint).')
+    print('Use only non-sensitive test windows (e.g., blank Notepad/Paint or TextEdit/Preview).')
     print('Do not select windows containing passwords, messages, or personal information.')
     windows = discover_windows()
     if len(windows) < 2:

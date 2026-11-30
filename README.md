@@ -554,12 +554,18 @@ Runtime recordings, captures, logs, databases, local configuration, and virtual 
 
 ### System Requirements
 
-- Windows 10 or Windows 11 (64-bit)
+- Windows 10 or Windows 11 (64-bit), or macOS 12+ (Apple Silicon or Intel)
 - Python 3.12
 - Tesseract OCR
-- FFmpeg
+- FFmpeg (optional on macOS; only needed for MP4 export)
 - Internet connection for initial dependency installation
 - OpenAI API key (only for cloud-based AI analysis)
+
+Both platforms share one code base. Operating-system code lives in
+`src/platform_support/` (Windows: Win32 + Windows Graphics Capture;
+macOS: Quartz window list + per-window capture). Recordings use the same
+format on both, so a session recorded on one platform can be processed on
+the other. The macOS steps are in [macOS Installation](#macos-installation).
 
 ### Step 1: Download ScreenSense
 
@@ -596,6 +602,31 @@ The ScreenSense dashboard will open.
 
 After the initial installation, users can directly launch
 ScreenSense without repeating the installation process.
+
+### macOS Installation
+
+1. Install Python 3.12 (`brew install python@3.12` or python.org).
+2. In the project folder, double-click `Install_ScreenSense.command`
+   (or run `./Install_ScreenSense.command` in Terminal). It creates `.venv`,
+   installs `requirements-macos.txt` from prebuilt wheels, and installs a
+   prebuilt Tesseract into `.tools/tesseract` via conda-forge (or Homebrew)
+   if Tesseract is missing.
+3. Allow screen capture once: System Settings → Privacy & Security →
+   Screen Recording → enable Terminal (or the app you launch ScreenSense
+   from), then reopen it. Without this, macOS hides other apps' window
+   contents; ScreenSense refuses to record them instead of saving blank frames.
+4. Double-click `Launch_ScreenSense.command`.
+
+macOS notes: window ids are CGWindowIDs (stored under the `hwnd` key);
+the global Ctrl + Alt + Space hotkey is Windows-only, so use the menu-bar
+icon or the floating assistant instead.
+
+To verify an installation on either platform (opens a ScreenSense-owned test
+window for about 8 seconds, records it, and runs the full retrieval pipeline):
+
+```bash
+.venv/bin/python -m scripts.end_to_end_check
+```
 
 ### Privacy
 

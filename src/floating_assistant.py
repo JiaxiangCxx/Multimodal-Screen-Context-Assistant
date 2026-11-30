@@ -9,11 +9,12 @@ from PySide6.QtGui import QTextCursor, QKeySequence, QShortcut
 from PySide6.QtWidgets import (QWidget, QApplication, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QPlainTextEdit, QTextEdit, QMenu, QMessageBox,
     QStackedWidget, QFrame)
+from .platform_support import UI_FONT_FAMILY
 from PySide6.QtWidgets import QLayout, QDialog
 
 CSS = '''
 QWidget#shell {background:#101b29;border:1px solid #344b5b;border-radius:18px;}
-QWidget {color:#e8f0f6;font-family:Segoe UI;font-size:13px;}
+QWidget {color:#e8f0f6;font-family:'Segoe UI';font-size:13px;}
 QLabel {background:transparent;border:none;}
 QPushButton {background:#192b3a;border:1px solid #304657;border-radius:10px;padding:10px;text-align:left;}
 QPushButton:hover {background:#25434b;border-color:#5eead4;}
@@ -25,7 +26,7 @@ QTextEdit,QPlainTextEdit {background:#0b1521;border:1px solid #344b5b;border-rad
 QTextEdit#history {background:transparent;border:none;padding:3px;}
 QMenu {background:#192b3a;border:1px solid #344b5b;padding:5px;}
 QMenu::item {padding:8px 18px;} QMenu::item:selected {background:#25434b;}
-'''
+'''.replace("'Segoe UI'", f"'{UI_FONT_FAMILY}'")
 
 class Composer(QPlainTextEdit):
     def __init__(self, submit):

@@ -1,7 +1,8 @@
-"""Consent-bound, one-frame Windows Graphics Capture prototype.
+"""Consent-bound, one-frame window capture prototype (Windows and macOS).
 
-This is a development milestone, not a hardened security boundary: HWNDs may
-change between verification and Windows Graphics Capture's internal binding.
+This is a development milestone, not a hardened security boundary: window ids
+may change between verification and the capture backend's internal binding.
+Windows uses Windows Graphics Capture; macOS uses Quartz (see platform_support).
 """
 from __future__ import annotations
 
@@ -14,6 +15,7 @@ import threading
 import uuid
 
 from .approval_manager import ApprovalManager, WindowApproval
+from .platform_support import capture_supported, default_capture_factory
 
 
 class CaptureDenied(RuntimeError):
@@ -36,8 +38,10 @@ def capture_one_frame(manager: ApprovalManager, hwnd: int, output_dir: Path,
     or changed window produces no committed screenshot. This cannot eliminate
     all TOCTOU races inside the capture library.
     """
-    if sys.platform != 'win32' and capture_factory is None:
-        raise CaptureDenied('Windows Graphics Capture requires Windows.')
+    if capture_factory is None:
+        supported, reason = capture_supported()
+        if not supported:
+            raise CaptureDenied(reason)
     if not manager.is_authorized(hwnd):
         raise CaptureDenied('Window is not currently approved or identity changed.')
     approval = next((a for a in manager.snapshot() if a.hwnd == hwnd), None)
@@ -45,10 +49,9 @@ def capture_one_frame(manager: ApprovalManager, hwnd: int, output_dir: Path,
         raise CaptureDenied('Approval disappeared.')
     if capture_factory is None:
         try:
-            from windows_capture import WindowsCapture
-        except ImportError as exc:
-            raise CaptureDenied('Install windows-capture in the active environment.') from exc
-        capture_factory = WindowsCapture
+            capture_factory = default_capture_factory()
+        except (ImportError, RuntimeError) as exc:
+            raise CaptureDenied(str(exc)) from exc
 
     # Import and instantiate only after approval. Explicit HWND, never monitor.
     try:
@@ -94,7 +97,7 @@ def capture_one_frame(manager: ApprovalManager, hwnd: int, output_dir: Path,
     try:
         if not manager.is_authorized(hwnd):
             raise CaptureDenied('Window identity changed before starting capture.')
-        capture.start()  # WindowsCapture stops after the first frame callback.
+        capture.start()  # Returns once the first frame callback stops capture.
         if state['error']:
             raise CaptureDenied(str(state['error'])) from state['error']
         if not state['saved']:
@@ -107,7 +110,7 @@ def capture_one_frame(manager: ApprovalManager, hwnd: int, output_dir: Path,
         raise
     except Exception as exc:
         destination.unlink(missing_ok=True)
-        raise CaptureDenied(f'Windows capture failed: {exc}') from exc
+        raise CaptureDenied(f'Window capture failed: {exc}') from exc
     finally:
         temporary.unlink(missing_ok=True)
 
@@ -116,8 +119,9 @@ def main() -> int:
     """Interactive development test: approval and capture share one process."""
     from .window_discovery import discover_windows, validate_approved_window
     from .process_identity import get_process_creation_time
-    if sys.platform != 'win32':
-        print('This command must run on Windows.')
+    supported, reason = capture_supported()
+    if not supported:
+        print(reason)
         return 1
     manager = ApprovalManager(validate_approved_window, get_process_creation_time)
     windows = discover_windows()
