@@ -334,7 +334,12 @@ class FloatingAssistant(QWidget):
     def append_message(self,speaker,message):
         self.content.setCurrentIndex(1); cursor=self.chat_history.textCursor(); cursor.movePosition(QTextCursor.MoveOperation.End)
         user=speaker=='You'; color='#99f6e4' if user else '#b9cddd'
-        cursor.insertHtml(f'<p style="color:{color};font-weight:600">{escape(str(speaker))}</p><p style="color:#e8f0f6;background-color:{"#24434c" if user else "#101b29"};white-space:pre-wrap">{escape(str(message)).replace(chr(10),"<br>")}</p><br>')
+        if speaker=='ScreenSense':
+            # AI answers come as Markdown: show headings, bold and code as such (images are not loaded).
+            cursor.insertHtml(f'<p style="color:{color};font-weight:600">{escape(str(speaker))}</p>')
+            cursor.insertBlock(); cursor.insertMarkdown(str(message).replace('![','[')); cursor.insertHtml('<br>')
+        else:
+            cursor.insertHtml(f'<p style="color:{color};font-weight:600">{escape(str(speaker))}</p><p style="color:#e8f0f6;background-color:{"#24434c" if user else "#101b29"};white-space:pre-wrap">{escape(str(message)).replace(chr(10),"<br>")}</p><br>')
         self.chat_history.setTextCursor(cursor); self.chat_history.ensureCursorVisible()
         if not self.expanded: self.unread=True; self.update_capsule()
     def closeEvent(self,event):

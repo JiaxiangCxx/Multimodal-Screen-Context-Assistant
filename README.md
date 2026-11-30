@@ -9,12 +9,12 @@ to scroll back and remember what you typed.
 
 | | |
 |---|---|
-| ▶ **Live demo** (video + interactive replay) | https://jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant/ |
+| ▶ **Live demo** (video of the app) | https://jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant/ |
 | 🖥 **Slides** | [PDF](presentation/ScreenSense_Final_Presentation.pdf) · [PPTX](presentation/ScreenSense_Final_Presentation.pptx) |
 | 🚀 **Run the app yourself** | [How to use the app](#how-to-use-the-app) |
 | 🔬 **Reproduce the experiments** | [benchmark/README.md](benchmark/README.md) |
 
-[![Demo video: an error appears, and ScreenSense rewinds to the screenshot with the causing line](docs/demo/video_poster.png)](https://jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant/)
+[![Demo video: an error appears, ScreenSense boxes the causing line in an earlier screenshot, then Claude explains the fix](docs/app/app_run_step1.png)](https://jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant/)
 
 ## How it works
 
@@ -24,7 +24,7 @@ to scroll back and remember what you typed.
    a small line reranker and a vision-language model (Qwen-VL) fine-tuned with LoRA.
 2. **Explain how to fix (optional).** Only if you ask for AI analysis and approve the evidence, the found
    screenshot and its text are sent to a cloud model (Claude Opus 5.5, or OpenAI gpt-5-mini), which explains
-   the cause and gives the corrected line. The demo video and page show real answers produced this way.
+   the cause and gives the corrected line. The demo video shows a real answer produced this way.
    Often the boxed line is already enough.
 
 **Where each part runs.** Models are trained on a university GPU server (8× Quadro RTX 5000). The fine-tuned
@@ -117,16 +117,16 @@ passwords, payment details or other secrets.
 | `src/` | The desktop app (PySide6): window approval, capture (Windows Graphics Capture / macOS Quartz), keyframes, OCR, memory, retrieval, UI |
 | `benchmark/` | ScreenSense-Bench generator, baselines, line reranker, Qwen-VL LoRA training and evaluation, real-screenshot test, on-device (MLX) runs, demo export |
 | `presentation/` | Final slides and the script that builds them |
-| `docs/` | The demo website (GitHub Pages): `index.html`, video and exported episodes |
+| `docs/` | The demo website (GitHub Pages): `index.html` and the app video in `docs/app/` |
 | `scripts/`, `tests/` | End-to-end installation check and unit tests |
 
 The benchmark data, model weights and the CodeSCAN screenshots are not in the repository: the data is
 regenerated with `python -m benchmark.generate_bench`, and CodeSCAN (academic use only) is fetched by the
 scripts in `benchmark/codescan_fetch/`. See [benchmark/README.md](benchmark/README.md).
 
-Rebuild the demo: `python -m benchmark.make_demo`; optionally `python -m benchmark.demo_explain` (asks the AI
-step for each episode, needs an API key; answers are saved in `docs/demo_explanations.json`) and
-`python -m benchmark.make_demo` again; then `python -m benchmark.make_demo_video`.
+Re-record the demo video (macOS, needs the on-device model; Step 2 needs `ANTHROPIC_API_KEY`):
+`.venv/bin/python -m scripts.record_app_demo`. It runs the real app from a scratch copy, clicks through it and
+writes `docs/app/app_run.mp4`.
 
 ## Team
 

@@ -107,7 +107,7 @@ class Film:
 
     def __init__(self, screen, out, fps, fast, speedup=1):
         self.screen, self.out, self.fps, self.fast = screen, Path(out), fps, fast
-        self.speedup = speedup          # playback speed of the normal parts; title cards stay at 1x
+        self.speedup = speedup          # playback speed of the whole video (model waits: fast)
         self.w, self.h = screen.width() // 2 * 2, screen.height() // 2 * 2
         self.out.parent.mkdir(parents=True, exist_ok=True)
         self.writer = cv2.VideoWriter(str(self.out), cv2.VideoWriter_fourcc(*"avc1"), fps, (self.w, self.h))
@@ -115,6 +115,7 @@ class Film:
         self.caption, self.step, self.badge, self.card = None, None, None, None
         self.cursor, self.ripple_at, self.speed, self.tick_no, self.frames = QPointF(0, 0), 0.0, 1, 0, 0
         self.stills = {}
+        self.zoom = None                # a widget shown enlarged so its text can be read
 
     def front(self, widget):
         if widget in self.order:
@@ -149,7 +150,10 @@ class Film:
             origin = self.screen.topLeft()
             for w in self.windows():
                 self._window(p, w, w.geometry().translated(-origin))
-            self._pointer(p, self.cursor - QPointF(origin))
+            if self.zoom is not None:
+                self._zoom(p, self.zoom)
+            else:
+                self._pointer(p, self.cursor - QPointF(origin))
             self._labels(p)
         p.end()
         return image
@@ -170,6 +174,22 @@ class Film:
             p.setFont(QFont("Helvetica Neue", 12, QFont.Weight.DemiBold))
             p.drawText(QRect(outer.x(), outer.y(), outer.width(), bar), Qt.AlignmentFlag.AlignCenter, w.windowTitle())
         p.drawPixmap(r, w.grab())
+
+    def _zoom(self, p, widget):
+        """Dim the desktop and show one widget of the app enlarged, so its text can be read."""
+        p.fillRect(0, 0, self.w, self.h, QColor(8, 12, 20, 200))
+        lw, lh = widget.width(), widget.height()
+        scale = min((self.w - 160) / lw, (self.h - 190) / lh, 2.2)
+        tw, th = int(lw * scale), int(lh * scale)
+        x, y = (self.w - tw) // 2, 70
+        path = QPainterPath()
+        path.addRoundedRect(QRectF(x - 18, y - 46, tw + 36, th + 64), 14, 14)
+        p.fillPath(path, QColor("#101b29"))
+        p.setPen(QColor("#99f6e4"))
+        p.setFont(QFont("Helvetica Neue", 15, QFont.Weight.Bold))
+        p.drawText(QRectF(x, y - 40, tw, 30), Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                   "ScreenSense assistant, zoomed in")
+        p.drawPixmap(QRect(x, y, tw, th), widget.grab())
 
     def _pointer(self, p, at):
         age = time.monotonic() - self.ripple_at
@@ -215,7 +235,7 @@ class Film:
 
     def tick(self):
         self.tick_no += 1
-        step = self.speed if self.speed > 1 else (1 if self.card else self.speedup)
+        step = self.speed if self.speed > 1 else self.speedup
         if self.tick_no % step:
             return
         image = self.compose().convertToFormat(QImage.Format.Format_RGB888)
@@ -361,7 +381,7 @@ class Director(QObject):
         film.card = ["ScreenSense: a real run of our app",
                      "8 GB MacBook (Apple M2) · the app's own windows and dialogs",
                      "Step 1 on the laptop with our fine-tuned Qwen3-VL-2B · Step 2 with Claude"]
-        yield 4.0
+        yield 7.0
         film.card = None
 
         film.step, film.caption = "1", "Approve only the window ScreenSense may record"
@@ -443,24 +463,32 @@ class Director(QObject):
         yield 1.0
         film.still("step1")
         film.grab("assistant_step1", assistant)
-        yield 5.0
+        yield 4.5
+        film.caption = "Click the result to see the boxed line in full"
+        preview = assistant.causal_preview
+        yield from self.click(preview, lambda: preview.mousePressEvent(None))
+        yield self.modal_titled("Historical evidence")
+        film.caption = "Step 1 result: the earlier screenshot, with a box on the causing line"
+        yield 8.0
+        yield from self.click(self.button(QApplication.activeModalWidget(), "Close"))
+        yield 0.8
         if not self.with_ai:
             yield from self.finale()
             return
 
-        film.step, film.caption = "5", "Optional: ask Claude how to fix it"
+        film.step, film.caption = "5", "Step 2 (optional): ask Claude how to fix it"
         yield from self.click(assistant.explain_button)
         yield self.modal_titled("Review current error evidence")
         film.caption = "You approve exactly what is sent: first the error text…"
-        yield 3.0
+        yield 4.5
         yield from self.click(self.button(QApplication.activeModalWidget(), "Approve Selected Evidence"))
         yield self.modal_titled("Review historical evidence")
         film.caption = "…then the earlier screenshot and its text"
-        yield 3.0
+        yield 4.5
         yield from self.click(self.button(QApplication.activeModalWidget(), "Approve Selected Evidence"))
         yield self.modal_titled("Have you checked the screenshot")
         film.caption = "The app asks you to check the screenshot for secrets before it is sent"
-        yield 3.0
+        yield 4.5
         yield from self.click(QApplication.activeModalWidget().button(QMessageBox.StandardButton.Yes))
         yield self.modal_titled("The next request will send")
         yield 2.0
@@ -478,40 +506,38 @@ class Director(QObject):
         yield answered
         self.times["step 2 (Claude)"] = time.monotonic() - started
         film.speed, film.badge = 1, None
-        film.caption = f"Claude's answer ({self.times['step 2 (Claude)']:.0f} s): the cause and the corrected line"
+        film.caption = (f"Step 2 result ({self.times['step 2 (Claude)']:.0f} s): Claude explains the cause "
+                        "and gives the corrected line")
         chat = assistant.chat_history
         doc = chat.document()
         found_at = doc.find("ScreenSense", doc.characterCount(), QTextDocument.FindFlag.FindBackward)
         bar = chat.verticalScrollBar()
+        top = bar.value()
         if not found_at.isNull():
             found_at.clearSelection()
             chat.setTextCursor(found_at)
-            top = bar.value() + chat.cursorRect(found_at).top() - 8
-            bar.setValue(max(0, top))
-        yield 2.5
-        film.still("step2")
+            top = max(0, bar.value() + chat.cursorRect(found_at).top() - 8)
+            bar.setValue(top)
+        yield 0.5
         film.grab("assistant_step2", assistant)
-        for _ in range(60):
-            bar.setValue(bar.value() + 6)
+        film.zoom = chat
+        yield 5.0
+        film.still("step2")
+        span, steps = max(0, bar.maximum() - top), 200
+        for k in range(steps):
+            bar.setValue(top + span * (k + 1) // steps)
             yield 0.12
-        yield 1.5
-
+        yield 4.0
+        film.zoom = None
         yield from self.finale()
 
     def finale(self):
-        film, dash, assistant = self.film, self.dash, self.dash.floating_assistant
-        film.step, film.caption = None, "Click the result to see the boxed line in full"
-        preview = assistant.causal_preview
-        yield from self.click(preview, lambda: preview.mousePressEvent(None))
-        yield self.modal_titled("Historical evidence")
-        yield 5.0
-        yield from self.click(self.button(QApplication.activeModalWidget(), "Close"))
-        yield 0.8
-        dash.stop_recording()
-        film.card = ["Step 1 runs on the laptop. Step 2 is optional.",
-                     f"Reranker + 4-bit Qwen3-VL-2B: {self.times['step 1 (on-device model)']:.0f} s to the boxed line",
-                     "Claude explains the fix, only with the evidence you approve"]
-        yield 4.0
+        self.dash.stop_recording()
+        self.film.card = ["Step 1 runs on the laptop. Step 2 is optional.",
+                          f"Reranker + 4-bit Qwen3-VL-2B: {self.times['step 1 (on-device model)']:.0f} s "
+                          "to the boxed line",
+                          "Claude explains the fix, only with the evidence you approve"]
+        yield 7.0
 
     def pick_file(self, name):
         item = self.editor.file_item(name)

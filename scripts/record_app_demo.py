@@ -12,8 +12,8 @@ sample (src/Testing_application/StudentAnalytics) with the planted typo, and a t
 the real traceback of `python main.py`. The app is run from a scratch copy of the repository, so it
 starts with an empty recordings folder, and its window list shows only this process's windows, so
 no other window on the screen appears in the video. Frames are taken with QWidget.grab(); the window
-title bars, captions and mouse pointer are drawn by this script. The video plays 2x faster (--speedup),
-waiting for the two models 4x faster with the real time printed, and the title cards at normal speed.
+title bars, captions, mouse pointer and the zoomed-in view are drawn by this script. The whole video
+plays 2x faster (--speedup), waiting for the two models 4x faster with the real time printed.
 """
 
 from __future__ import annotations

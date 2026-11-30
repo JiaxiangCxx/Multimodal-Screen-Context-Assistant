@@ -100,7 +100,6 @@ desktop.ini
 /benchmark_runs_ood/
 /ondevice_models/
 # Demo video for the GitHub Pages site
-!docs/demo/*.mp4
 !docs/app/*.mp4
 # PowerPoint / Office lock files
 ~$*
