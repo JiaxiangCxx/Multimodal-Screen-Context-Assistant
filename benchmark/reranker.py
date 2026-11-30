@@ -24,66 +24,7 @@ from torch import nn
 from benchmark.common import iou, line_hit, load_episodes, row_box, save_predictions, summarize
 from src.causal_reasoning import classify_evidence
 from src.causal_retrieval import query_similarity, rank, terms
-
-STOP = {"traceback", "most", "recent", "call", "last", "file", "line", "module", "error",
-        "errno", "the", "not", "defined", "object", "has", "attribute", "did", "you", "mean",
-        "such", "directory", "named", "cannot", "find", "require", "stack", "code", "with",
-        "for", "self", "return", "import", "from", "python", "main", "node", "internal",
-        "modules", "loader", "throw", "err", "invalid", "literal", "base", "could", "convert",
-        "string", "float", "int", "str", "interpreted", "integer", "home", "users", "usr",
-        "lib", "site", "packages", "workspace", "dev", "projects", "code", "alex", "sam",
-        "lee", "user", "macbook"}
-IDENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]{2,}")
-QUOTED = re.compile(r"['\"‘’“”`]([^'\"‘’“”`]{2,60})['\"‘’“”`]")
-ASSIGN = re.compile(r"\b([A-Za-z_][\w.]*)\s*=(?!=)")
-FEATURES = ["rule_cause", "rule_error", "rule_trigger", "is_assign", "is_import",
-            "exact_quoted", "fuzzy_quoted", "near_miss", "lhs_in_error", "lhs_fuzzy",
-            "overlap_ratio", "overlap_count", "line_len", "is_comment", "has_quote",
-            "lhs_upper", "frame_traceback", "frame_recency", "frame_rank", "frame_sim"]
-
-
-def error_keys(error_text):
-    lines = [l for l in error_text.splitlines() if l.strip()]
-    tail = " ".join(l for l in lines if re.search(r"Error|error|Exception|Cannot find", l)) \
-        or " ".join(lines[-2:])
-    quoted = {q.strip().lower() for q in QUOTED.findall(tail)}
-    quoted |= {q.split("/")[-1] for q in quoted if "/" in q}
-    idents = {t.lower() for t in IDENT.findall(error_text)} - STOP
-    return quoted, idents
-
-
-def line_features(text, error_text, quoted, idents, frame_ctx):
-    a = classify_evidence(text, error_text)
-    lower = text.lower()
-    toks = {t.lower() for t in IDENT.findall(text)}
-    words = set(re.findall(r"[\w./-]{3,}", lower))
-    exact = any(q in lower for q in quoted)
-    fuzzy = max((SequenceMatcher(None, q, w).ratio() for q in quoted for w in words
-                 if abs(len(q) - len(w)) <= 3), default=0.0)
-    m = ASSIGN.search(text)
-    lhs = m.group(1).split(".")[-1].lower() if m else ""
-    lhs_fuzzy = max((SequenceMatcher(None, lhs, i).ratio() for i in idents
-                     if lhs and abs(len(i) - len(lhs)) <= 3), default=0.0)
-    overlap = toks & idents
-    return [
-        a.score / 100 if a.role == "possible_cause" else 0.0,
-        float(a.role == "error"),
-        float(a.role == "possible_trigger"),
-        float(bool(m)),
-        float(bool(re.search(r"\b(import|require|from)\b", text))),
-        float(exact),
-        fuzzy,
-        float(0.75 <= fuzzy < 1.0),
-        float(bool(lhs) and lhs in idents),
-        lhs_fuzzy,
-        len(overlap) / (1 + len(toks)),
-        min(len(overlap), 5) / 5,
-        min(len(text), 120) / 120,
-        float(text.lstrip().startswith(("#", "//"))),
-        float(bool(re.search(r"['\"`]", text))),
-        float(bool(lhs) and m.group(1).split(".")[-1].isupper()),
-        *frame_ctx,
-    ]
+from src.line_reranker import FEATURES, error_keys, line_features  # shared with the app
 
 
 def episode_rows(e):

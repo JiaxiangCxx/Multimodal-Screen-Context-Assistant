@@ -60,6 +60,8 @@ QPushButton#circle:disabled{color:#7FC8FF}
 QListWidget{background:#10213A;color:#EDF5FF;border:1px solid #2B476B;border-radius:12px;padding:6px}
 QListWidget::item{padding:10px;border-radius:8px}
 QListWidget::item:selected{background:#175AAB;color:white}
+QDialog{background:#0D1A30}
+QRadioButton,QCheckBox{color:#ECF5FF}
 QScrollArea{border:none;background:#071225}
 QScrollBar:vertical{background:#0B1A2D;width:9px}
 QScrollBar::handle:vertical{background:#31537D;border-radius:4px}
@@ -900,6 +902,8 @@ class ScreenSense(QMainWindow):
 
         self.floating_assistant.causal_preview.hide()
 
+        self.floating_assistant.clear_explanation()
+
         self.floating_assistant.set_request_state(
             True,
             "Investigating authorized recordings locally...",
@@ -1307,6 +1311,7 @@ class ScreenSense(QMainWindow):
             return
         self.floating_assistant.causal_preview.clear()
         self.floating_assistant.causal_preview.hide()
+        self.floating_assistant.clear_explanation()
         self.chat_history_data = []
         self.active_ai_history = []
         self.pending_ai_question = None

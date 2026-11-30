@@ -1,6 +1,6 @@
 # ScreenSense: speaker script
 
-About 13 minutes for slides 1–13, then questions. For every slide: the point in Chinese (for us), the point in
+About 13 minutes for slides 1–14, then questions. For every slide: the point in Chinese (for us), the point in
 one English sentence, and what to say. The slide notes in the PPTX are built from this file
 (`presentation/build_deck.py` reads it), so edit the script here.
 
@@ -77,10 +77,19 @@ exactly what we need to draw the box. But it is also our weak point: on real VS 
 causing line as a clean text row only 38.5% of the time, compared with 95.8% on our own data. That is why our
 boxes are worse on the real-screenshot dataset. The bottom row runs when an error appears. This is our final,
 lightweight version: the small reranker keeps the three most likely screenshots, then the 4-bit Qwen3-VL-2B
-picks one and boxes the line, in about five seconds on an 8 GB MacBook. The desktop app itself still uses our
-first-version rules.
+picks one and boxes the line, in about five seconds on an 8 GB MacBook. Our desktop app now runs this same version.
 
-## Slide 9 · Find, Then Explain · 55 s
+## Slide 9 · Our App · 40 s
+**要点：** 这是我们真实的 App（8 GB 的 MacBook）。左边是主界面：先批准要录的窗口，再开始录，每秒一张截图，只存在本机。右边是悬浮助手：报错后点 “Find my earlier mistake”，reranker 先挑出最可疑的 3 张截图，再由 4 位的 Qwen3-VL-2B 选出一张并框出那一行，全部在笔记本上完成；之后用户可以选择让 Claude 解释怎么改。完整录屏在我们的演示网页上。
+**Point:** This is our app: approve a window, record it, and after an error the assistant shows the earlier screenshot with the causing line boxed, all on the laptop.
+**Say:** This is our real app, running on an 8 GB MacBook. On the left is the dashboard: you approve the windows
+ScreenSense may record and start recording, one screenshot per second, stored only on your computer. On the right
+is the floating assistant. When an error appears, you click "Find my earlier mistake". Our reranker keeps the three
+most likely screenshots, and the 4-bit Qwen3-VL-2B picks one and boxes the causing line, here the typo in
+config.py. All of this runs on the laptop. Only if you agree does Claude explain the fix. The full recording of
+this run is on our demo page.
+
+## Slide 10 · Find, Then Explain · 55 s
 **要点：** 两步：第 1 步找位置，在本地运行，是本项目改进和评估的部分；第 2 步可选，用户同意后让 AI 解释怎么修。为什么只做第 1 步就够：只要找对了那一行，AI 就能给出正确的改法（演示里 Claude 9 个例子全部改对）；难的是"找到"那一行。
 **Point:** Step 1 finds the line locally and is what we improve and measure, because once the right line is found, AI gives the correct fix (Claude fixed all 9 demo examples).
 **Say:** ScreenSense works in two steps. Step 1 finds where the mistake is, and it runs on your computer. Our
@@ -91,7 +100,7 @@ focus on Step 1? Because once the right line is found, the AI can tell you the c
 gave the correct fix for all nine examples. The hard part is finding that line. Often the boxed line alone is
 already enough: once you see studnets in the box, you know it should be students.
 
-## Slide 10 · Results: Methods on Dataset 1 and Dataset 2 · 80 s
+## Slide 11 · Results: Methods on Dataset 1 and Dataset 2 · 80 s
 **要点：** 每行是一种方法。指标：Top-1 = 排第一的截图选对；Top-3 = 正确截图在前三；MRR = 正确截图平均排得多靠前；Loc = 还框对了那一行；P / R = 精确率 / 召回率；F1 = 两者综合；ΔTop-1 = 从 Dataset 1 到 Dataset 2 的变化。原因：第一版规则只覆盖 3 种错误，OCR 还会认错引号，所以只有 14%；BM25 被长得像的窗口骗，43%；Qwen 直接看截图，所以 100% / 90.3%；训练和测试接近，没有死记硬背；真实截图上 Qwen 仍找对截图 94.5%，但框来自 OCR，所以只有 29%；小网络的线索是照我们的数据设计的，所以掉到 35%。
 **Point:** Fine-tuned Qwen is best because it reads the screenshot itself (100% / 90.3%); train ≈ test; on real screens it still finds the screenshot (94.5%), but the OCR-based box drops to 29%.
 **Say:** All three tables are from our report; each row is a method. Top-1 means the right screenshot is ranked
@@ -104,7 +113,7 @@ Bottom right, Dataset 2, real screenshots; ΔTop-1 is the change from Dataset 1.
 94.5% of the time, but the box drops to 29%, because OCR misreads real screens. Our small network drops to 35%,
 because its clues fit our generated data.
 
-## Slide 11 · Results: Small Models on a Laptop · 70 s
+## Slide 12 · Results: Small Models on a Laptop · 70 s
 **要点：** 流程：服务器上训练 4 个模型 → 压缩成 4 位 → 在 8 GB 的 Mac 上测试。表格：T-1 = 找对截图，Loc = 框对那一行，GB = 4 位后的大小，s/fr. = Mac 上每张截图几秒；Dataset 1 = 我们的测试集，Dataset 2 = 真实截图。结论：选 Qwen3-VL-2B（Mac 上 100 / 90.3，和服务器一样，1.8 GB，2.4 秒/张）；4 位压缩不掉分；SmolVLM 太小，真实截图上接近瞎猜。SmolVLM 的 Mac 列是 "–"：我们在 Mac 上跑过，但 Mac 上的 MLX 工具对 SmolVLM 算出的结果，连不压缩都和服务器对不上，是工具的问题，所以不报告。真实截图只在服务器上测；Mac 上只确认了 Dataset 1 和服务器一致。
 **Point:** Qwen3-VL-2B in 4 bits matches the server on an 8 GB MacBook (1.8 GB, 2.4 s per screenshot); models under 1B fail, and SmolVLM's Mac numbers are not reported because the Mac tool does not reproduce it.
 **Say:** To run on a laptop, we train four models on a GPU server, compress them to 4 bits, and test them on an
@@ -116,8 +125,8 @@ We did run them on the Mac, but the Mac tool, MLX, gives different SmolVLM score
 compression, so we do not report those numbers. Real screenshots were tested on the server; on the Mac we
 checked that the 4-bit models match the server on Dataset 1.
 
-## Slide 12 · Conclusion and Limitations · 50 s
-**要点：** 结论：ScreenSense 在用户自己的电脑上找到出错前的那张截图并框出那一行；微调后的 Qwen 在我们的测试集上 100% 找对截图（第一版规则只有 13.9%），真实截图上 94.5%；2B 模型压缩成 4 位（1.8 GB）后在 8 GB 的 Mac 上约 5 秒、和服务器一样准；用户同意后 AI 解释怎么改。局限：框来自 OCR，真实截图上只有 29.1% 框对 → 下一步让模型自己画框；只用生成的数据训练 → 收集少量真实录屏；Mac 上只测了 Dataset 1；App 还在用第一版规则 → 下一步把 2B 模型放进 App。
+## Slide 13 · Conclusion and Limitations · 50 s
+**要点：** 结论：ScreenSense 在用户自己的电脑上找到出错前的那张截图并框出那一行；微调后的 Qwen 在我们的测试集上 100% 找对截图（第一版规则只有 13.9%），真实截图上 94.5%；2B 模型压缩成 4 位（1.8 GB）后在 8 GB 的 Mac 上约 5 秒、和服务器一样准；用户同意后 AI 解释怎么改。局限：框来自 OCR，真实截图上只有 29.1% 框对 → 下一步让模型自己画框；只用生成的数据训练 → 收集少量真实录屏；Mac 上只测了 Dataset 1；2B 模型已经放进 App，但只在示例项目上试过。
 **Point:** We find and box the line behind an error on the user's own computer (100% on our test, 94.5% on real screenshots, 5 s on a laptop); the box is limited by OCR.
 **Say:** To conclude. ScreenSense finds the earlier screenshot that caused an error and boxes the causing line, on
 the user's own computer. Fine-tuned Qwen finds the right screenshot in 100% of our test cases, compared with 13.9%
@@ -125,9 +134,9 @@ for our first-version rules, and in 94.5% of real screenshots. A 2B model in 4 b
 MacBook in about five seconds, as accurate as on the server. With the user's consent, AI then explains the fix.
 Our main limitation is the box: it comes from OCR, so on real screenshots only 29% of boxes are right; next, the
 model should draw the box itself. We trained only on generated data, so we want a few real recordings. We tested
-the Mac only on Dataset 1. And the app still uses our first-version rules; next, we put the 2B model into it.
+the Mac only on Dataset 1. And the 2B model now runs inside our app, but we checked that only on our sample project.
 
-## Slide 13 · Team and Contributions · 25 s
+## Slide 14 · Team and Contributions · 25 s
 **要点：** 每人一句：Rishitha 搭建流程、做了第一版 App 界面、录屏时的屏幕截取和 OCR；Jiaxiang 负责找出错原因（第 1 步）：做数据集、训练和测试模型；Lakshmi 搭建了完整的流程并把它做成 App。
 **Point:** Who did what.
 **Say:** Here is who did what. Rishitha built up the pipeline, the first version of the app interface, and the
@@ -135,7 +144,7 @@ screen capture with OCR during recording. Jiaxiang worked on finding the cause: 
 training and testing the models, from the small network to Qwen and the 4-bit models on the Mac. Lakshmi built the
 entire pipeline and finished it as an app.
 
-## Slide 14 · Thank You · Q&A
+## Slide 15 · Thank You · Q&A
 **要点：** 结束语，以及几个常见问题的简短回答。
 **Point:** Thank the audience and take questions.
 **Say:** Thank you. We are happy to take questions.

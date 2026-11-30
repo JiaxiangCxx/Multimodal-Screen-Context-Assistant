@@ -101,6 +101,7 @@ desktop.ini
 /ondevice_models/
 # Demo video for the GitHub Pages site
 !docs/demo/*.mp4
+!docs/app/*.mp4
 # PowerPoint / Office lock files
 ~$*
 # Course report: kept locally and on Overleaf, not published here

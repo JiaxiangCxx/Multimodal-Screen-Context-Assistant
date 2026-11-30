@@ -26,6 +26,10 @@ QTextEdit,QPlainTextEdit {background:#0b1521;border:1px solid #344b5b;border-rad
 QTextEdit#history {background:transparent;border:none;padding:3px;}
 QMenu {background:#192b3a;border:1px solid #344b5b;padding:5px;}
 QMenu::item {padding:8px 18px;} QMenu::item:selected {background:#25434b;}
+QDialog {background:#101b29;}
+QDialog QScrollArea, QDialog QScrollArea QWidget {background:#0b1521;}
+QRadioButton, QCheckBox {color:#e8f0f6;}
+QPushButton#explain {background:#1b3041;border:1px solid #2dd4bf;color:#b8f5e9;font-weight:600;}
 '''.replace("'Segoe UI'", f"'{UI_FONT_FAMILY}'")
 
 class Composer(QPlainTextEdit):
@@ -91,6 +95,7 @@ class FloatingAssistant(QWidget):
         self.browse_button=QPushButton('◷  Recall my activity\n     Explore previously recorded screenshots'); self.browse_button.clicked.connect(self.browse); w.addWidget(self.browse_button); w.addStretch(); self.content.addWidget(welcome)
         self.chat_history=ChatHistory(lambda:self.content.setCurrentIndex(0)); self.chat_history.setObjectName('history'); self.content.addWidget(self.chat_history)
         self.causal_preview=QLabel(); self.causal_preview.setAlignment(Qt.AlignmentFlag.AlignCenter); self.causal_preview.setScaledContents(False); self.causal_preview.setMaximumHeight(180); self.causal_preview.hide(); layout.addWidget(self.causal_preview)
+        self.explain_button=QPushButton(); self.explain_button.setObjectName('explain'); self.explain_button.hide(); self.explain_button.clicked.connect(self._explain); self._explain_callback=None; layout.addWidget(self.explain_button)
         self.question_input=Composer(self.send_question); self.question_input.setPlaceholderText('Ask anything about your screen…'); self.question_input.setFixedHeight(76); layout.addWidget(self.question_input)
         actions=QHBoxLayout(); more=QPushButton('Quick actions'); more.setObjectName('small'); action_menu=QMenu(more); action_menu.addAction('Analyze current screen',self.ask_ai); action_menu.addAction('Find earlier mistake',lambda:dashboard.find_causal_frame() if not self.busy else None); action_menu.addAction('Explore history',self.browse); more.setMenu(action_menu); actions.addWidget(more); actions.addStretch()
         self.send_button=QPushButton('Send ↑'); self.send_button.setObjectName('send'); self.send_button.clicked.connect(self.send_question); actions.addWidget(self.send_button); layout.addLayout(actions)
@@ -311,6 +316,21 @@ class FloatingAssistant(QWidget):
         self.dashboard.analyze_live(question=question,chat=True)
     def ask_ai(self):
         if not self.busy: self.dashboard.analyze_live(chat=True)
+    def offer_explanation(self, callback, provider):
+        """Step 2 is optional: show a button under the Step 1 result instead of a dialog,
+        so the boxed screenshot stays visible while the user decides."""
+        self._explain_callback = callback
+        self.explain_button.setText(f'✦  Explain the fix with {provider}\n     You review what is sent first')
+        self.explain_button.setEnabled(True)
+        self.explain_button.show()
+    def clear_explanation(self):
+        self._explain_callback = None
+        self.explain_button.hide()
+    def _explain(self):
+        callback, self._explain_callback = self._explain_callback, None
+        self.explain_button.hide()
+        if callback is not None and not self.busy:
+            callback()
     def append_message(self,speaker,message):
         self.content.setCurrentIndex(1); cursor=self.chat_history.textCursor(); cursor.movePosition(QTextCursor.MoveOperation.End)
         user=speaker=='You'; color='#99f6e4' if user else '#b9cddd'

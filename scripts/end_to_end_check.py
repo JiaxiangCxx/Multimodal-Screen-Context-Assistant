@@ -10,7 +10,8 @@ the real traceback produced by running main.py. The check then uses the same
 code path as the app's "find the earlier mistake" action:
 
     approve window -> MultiWindowCoordinator recording -> live OCR evidence
-    -> causal retrieval across frames -> offline processing (keyframes,
+    -> causal retrieval across frames (our on-device Qwen3-VL-2B when installed,
+    else the first-version rules) -> offline processing (keyframes,
     temporal events, OCR index, SQLite memory) -> highlighted evidence PNG.
 
 Exit code 0 means the earlier configuration frame was ranked first.
@@ -50,7 +51,8 @@ def demo_texts():
         )
         terminal = "$ python main.py\n" + result.stdout + result.stderr
         # Show the shortened traceback a user would see in a terminal.
-        terminal = terminal.replace(str(work) + os.sep, "")
+        for prefix in (str(work.resolve()), str(work)):   # macOS: /var -> /private/var
+            terminal = terminal.replace(prefix + os.sep, "")
         return "# config.py\n" + text, terminal
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -73,7 +75,8 @@ def main():
     from PySide6.QtWidgets import QApplication, QPlainTextEdit
 
     from src.approval_manager import ApprovalManager
-    from src.causal_retrieval import retrieve_across_sessions
+    from src import vlm_locator
+    from src.causal_retrieval import retrieve_across_sessions, retrieve_with_model
     from src.intelligence_pipeline import process_session
     from src.live_evidence import get_live_evidence
     from src.platform_support import PLATFORM_NAME
@@ -135,11 +138,18 @@ def main():
         def authorized(path):
             return Path(path).resolve() == session and recorder._still_authorized()
 
-        candidates, scanned = retrieve_across_sessions(
-            sessions=[session], root=session.parent, current=current,
-            question="What earlier mistake caused this error?",
-            authorized=authorized,
-        )
+        query = dict(sessions=[session], root=session.parent, current=current,
+                     question="What earlier mistake caused this error?",
+                     authorized=lambda s: authorized(s))
+        method, candidates = "first-version rules", []
+        if vlm_locator.available():
+            started = time.monotonic()
+            candidates, scanned = retrieve_with_model(**query, locator=vlm_locator.locate,
+                                                      topk=vlm_locator.TOPK)
+            if candidates:
+                method = f"{vlm_locator.LABEL} ({time.monotonic() - started:.1f} s)"
+        if not candidates:
+            candidates, scanned = retrieve_across_sessions(**query)
     finally:
         coordinator.stop()
         manager.revoke_all()
@@ -150,6 +160,7 @@ def main():
     print(f"\nRecorded frames: {summary['frames']} | keyframes: {summary['keyframes']}"
           f" | temporal events: {summary['events']} | OCR frames: {summary['ocr_frames']}")
     print(f"Causal retrieval scanned {scanned} earlier frames, {len(candidates)} candidate(s).")
+    print(f"Found by: {method}")
 
     if not candidates:
         print("FAIL: no causal candidate was retrieved.")
