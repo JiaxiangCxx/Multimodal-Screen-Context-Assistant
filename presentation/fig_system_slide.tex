@@ -1,0 +1,154 @@
+\documentclass[border=3pt]{standalone}
+\usepackage{times}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,calc}
+\definecolor{ssRule}{HTML}{2A78D6}\definecolor{ssBm}{HTML}{EB6834}\definecolor{ssMlp}{HTML}{1BAF7A}
+\definecolor{ssVlm}{HTML}{EDA100}\definecolor{ssInk}{HTML}{222222}\definecolor{ssMuted}{HTML}{6B6B6B}
+\definecolor{ssLine}{HTML}{9A9A92}\definecolor{ssFill}{HTML}{F6F6F3}\definecolor{ssBar}{HTML}{E6E6E1}
+\definecolor{ssArrow}{HTML}{5F5F5F}\definecolor{ssRed}{HTML}{D64541}\definecolor{ssAmber}{HTML}{E9A21B}
+\definecolor{ssGreen}{HTML}{1E8F4E}
+\begin{document}
+% System architecture of ScreenSense (vector drawing, no screenshots).
+% Colours are defined in main.tex (ss* colours).
+\begin{tikzpicture}[
+  x=1cm, y=1cm,
+  font=\footnotesize,
+  >={Stealth[length=4pt,width=3.6pt]},
+  stage/.style={draw=ssLine, fill=ssFill, rounded corners=2pt, line width=0.5pt,
+    minimum width=2.38cm, minimum height=1.95cm, text width=2.26cm,
+    align=center, inner sep=2pt, anchor=center},
+  flow/.style={->, draw=ssArrow, line width=0.65pt},
+  score/.style={draw=#1, fill=#1!7, line width=0.8pt, rounded corners=1.5pt,
+    minimum width=4.86cm, minimum height=0.38cm, text width=4.7cm,
+    align=left, inner sep=2pt, font=\scriptsize},
+  lane/.style={rotate=90, font=\footnotesize\bfseries, text=ssInk, align=center},
+  pics/win/.style={code={
+    \draw[ssLine, fill=white, line width=0.35pt] (-0.27,-0.18) rectangle (0.27,0.18);
+    \fill[ssBar] (-0.27,0.11) rectangle (0.27,0.18);
+    \draw[ssLine, line width=0.35pt] (-0.27,-0.18) rectangle (0.27,0.18);
+    \fill[ssRed]   (-0.225,0.145) circle (0.017);
+    \fill[ssAmber] (-0.185,0.145) circle (0.017);
+    \fill[ssGreen] (-0.145,0.145) circle (0.017);
+    \foreach \y/\w in {0.06/0.34,0.01/0.24,-0.04/0.38,-0.09/0.20,-0.14/0.30}
+      \draw[ssMuted!80, line width=0.5pt] (-0.22,\y) -- ++(\w,0);
+  }},
+  pics/winerr/.style={code={
+    \pic {win};
+    \foreach \y/\w in {-0.09/0.36,-0.14/0.28}
+      \draw[ssRed, line width=0.6pt] (-0.22,\y) -- ++(\w,0);
+  }},
+  pics/winhl/.style={code={
+    \pic {win};
+    \draw[ssRule, line width=0.6pt] (-0.25,-0.065) rectangle (0.20,-0.015);
+  }},
+  pics/lock/.style={code={
+    \draw[ssInk, line width=0.8pt] (-0.075,0.0) -- (-0.075,0.08) arc (180:0:0.075) -- (0.075,0.0);
+    \fill[ssInk, rounded corners=0.6pt] (-0.125,-0.17) rectangle (0.125,0.02);
+    \fill[white] (0,-0.06) circle (0.025);
+    \fill[white] (-0.008,-0.13) rectangle (0.008,-0.06);
+  }},
+  pics/stack/.style={code={
+    \foreach \d in {0.10,0.05,0.0}
+      \draw[ssLine, fill=white, line width=0.35pt] (-0.22+\d,-0.15+\d) rectangle (0.16+\d,0.10+\d);
+    \draw[ssGreen, line width=0.6pt] (-0.15,-0.06) -- (0.05,-0.06);
+  }},
+  pics/ocr/.style={code={
+    \draw[ssMuted!80, line width=0.5pt] (-0.29,0.08) -- (-0.09,0.08) (-0.0,0.08) -- (0.24,0.08);
+    \draw[ssRule, dashed, line width=0.35pt] (-0.32,0.02) rectangle (-0.06,0.14);
+    \draw[ssRule, dashed, line width=0.35pt] (-0.03,0.02) rectangle (0.27,0.14);
+    \draw[ssRule, line width=0.6pt] (-0.36,-0.02) rectangle (0.31,0.18);
+    \draw[ssMuted!80, line width=0.5pt] (-0.29,-0.10) -- (0.12,-0.10);
+    \draw[ssMuted!80, line width=0.5pt] (-0.29,-0.17) -- (0.20,-0.17);
+  }},
+  pics/mag/.style={code={
+    \draw[ssInk, line width=0.8pt] (-0.04,0.04) circle (0.11);
+    \draw[ssInk, line width=1.3pt, line cap=round] (0.04,-0.04) -- (0.15,-0.15);
+    \draw[ssRed, line width=0.6pt] (-0.11,0.04) -- (0.03,0.04);
+  }},
+  pics/rank/.style={code={
+    \fill[ssRule] (-0.25,0.08) rectangle (0.25,0.15);
+    \fill[ssMuted!60] (-0.25,-0.03) rectangle (0.08,0.04);
+    \fill[ssMuted!40] (-0.25,-0.14) rectangle (-0.05,-0.07);
+  }},
+]
+
+% ---------------- column positions ----------------
+\def\cA{0}    \def\cB{2.78} \def\cC{5.56}
+\def\cD{8.34} \def\cE{11.12} \def\cF{13.90}
+\def\rT{0}    \def\rB{-2.85}
+\def\iy{0.50} % icon offset above stage centre
+
+% fixed-geometry stage: #1 name, #2 x, #3 y, #4 title, #5 description
+\newcommand{\ssStage}[5]{%
+  \node[draw=ssLine, fill=ssFill, rounded corners=2pt, line width=0.5pt,
+        minimum width=2.38cm, minimum height=1.80cm, inner sep=0pt] (#1) at (#2,#3) {};
+  \node[font=\footnotesize\bfseries, text=ssInk, inner sep=0pt] at (#2,#3+0.06) {#4};
+  \node[anchor=north, text width=2.22cm, align=center, inner sep=0pt,
+        font=\scriptsize, text=ssMuted] at (#2,#3-0.15) {\hyphenpenalty=10000\relax #5};
+}
+
+% ---------------- lane labels ----------------
+\node[lane] at (-1.60,\rT) {Recording\\[-1pt]{\scriptsize\mdseries continuous, 1\,fps}};
+\node[lane] at (-1.60,\rB) {Query\\[-1pt]{\scriptsize\mdseries on an error}};
+\draw[ssLine!60, line width=0.4pt] (-1.31,\rT+0.9) -- (-1.31,\rT-0.9);
+\draw[ssLine!60, line width=0.4pt] (-1.31,\rB+0.9) -- (-1.31,\rB-0.9);
+
+% ---------------- recording row ----------------
+\ssStage{win}{\cA}{\rT}{Approval}{user selects windows; never the full screen}
+\ssStage{gate}{\cB}{\rT}{Consent gate}{window identity re-checked per frame}
+\ssStage{cap}{\cC}{\rT}{Capture}{WGC on Windows, Quartz on macOS}
+\ssStage{key}{\cD}{\rT}{Keyframes}{PNG frames; SSIM de-duplication}
+\ssStage{ocr}{\cE}{\rT}{OCR index}{Tesseract words merged into text rows}
+\ssStage{mem}{\cF}{\rT}{Memory $\mathcal{M}$}{frames, OCR and image features (local)}
+
+\pic at (\cA-0.13,\rT+\iy+0.05) {win};
+\pic at (\cA+0.13,\rT+\iy-0.05) {win};
+\pic at (\cB,\rT+\iy) {lock};
+\pic at (\cC,\rT+\iy) {win};
+\foreach \sx/\sy in {-1/1,1/1,-1/-1,1/-1}
+  \draw[ssRule, line width=0.6pt] (\cC+\sx*0.34,\rT+\iy+\sy*0.24) -- ++(-\sx*0.09,0)
+        (\cC+\sx*0.34,\rT+\iy+\sy*0.24) -- ++(0,-\sy*0.07);
+\pic at (\cD,\rT+\iy) {stack};
+\pic at (\cE,\rT+\iy) {ocr};
+\node[cylinder, shape border rotate=90, aspect=0.28, draw=ssLine, fill=white,
+      line width=0.45pt, minimum height=0.42cm, minimum width=0.46cm]
+      at (\cF,\rT+\iy) {};
+
+\foreach \a/\b in {win/gate,gate/cap,cap/key,key/ocr,ocr/mem}
+  \draw[flow] (\a.east) -- (\b.west);
+
+% ---------------- query row ----------------
+\ssStage{err}{\cA}{\rB}{Live error}{an approved window shows an error, $F_T$}
+\ssStage{qry}{\cB}{\rB}{Query}{$q=\mathrm{OCR}(F_T)$, the visible error text}
+\ssStage{rnk}{\cE}{\rB}{Rank \& ground}{top frame $\hat F$ and line box $\hat b$}
+\ssStage{evd}{\cF}{\rB}{Evidence}{the frame with the causing line boxed}
+
+\pic at (\cA,\rB+\iy) {winerr};
+\pic at (\cB,\rB+\iy) {mag};
+\pic at (\cE,\rB+\iy) {rank};
+\pic at (\cF,\rB+\iy) {winhl};
+
+% scoring block spanning two columns
+\def\sx{6.95}
+\node[draw=ssLine, dashed, rounded corners=2pt, line width=0.5pt,
+      minimum width=5.16cm, minimum height=1.80cm] (scr) at (\sx,\rB) {};
+\node[font=\footnotesize\bfseries, text=ssInk, anchor=north] at ([yshift=-2pt]scr.north)
+  {Find the cause (laptop, $\approx$5\,s)};
+\node[score=ssMlp]  at (\sx,\rB+0.14)
+  {\textbf{1. Line reranker} (MLP)\hfill keeps top 3 frames};
+\node[score=ssVlm]  at (\sx,\rB-0.34)
+  {\textbf{2. Qwen3-VL-2B} 4-bit + LoRA\hfill $z_{\text{yes}}-z_{\text{no}}$};
+
+\draw[flow] (err.east) -- (qry.west);
+\draw[flow] (qry.east) -- (scr.west);
+\draw[flow] (scr.east) -- (rnk.west);
+\draw[flow] (rnk.east) -- (evd.west);
+
+% memory -> candidates
+\draw[flow] (mem.south) -- ++(0,-0.42) -| (scr.north)
+  node[pos=0.25, above, font=\scriptsize, text=ssInk, inner sep=1.5pt]
+  {candidates $\mathcal{C}=\{F_1,\dots,F_{T-1}\}$ with OCR boxes};
+\end{tikzpicture}
+
+\end{document}
