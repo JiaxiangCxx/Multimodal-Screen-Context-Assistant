@@ -1,8 +1,8 @@
 # ScreenSense: speaker script
 
-About 13 minutes for slides 1–14, then questions. For every slide: the point in Chinese (for us), the point in
-one English sentence, and what to say. The slide notes in the PPTX are built from this file
-(`presentation/build_deck.py` reads it), so edit the script here.
+About 11.5 minutes of talking for slides 1–14 (the times add up to 685 s), which leaves room in the 13-minute
+slot, then questions. For every slide: the point in Chinese (for us), the point in one English sentence, and what
+to say. The speaker notes in the PPTX are copied from this file.
 
 ## Slide 1 · Title · 20 s
 **要点：** 项目名称，一句话说清楚我们做什么。
@@ -154,3 +154,6 @@ Qwen and the 4-bit models on the Mac.
 - Why not a cloud model for Step 1? The screen history is private; the 2B model runs on an 8 GB Mac.
 - Why is the box weak on real screens? It comes from OCR, which finds the line only 38.5% of the time.
 - Where did things run? Training on the GPU server; 4-bit tests on the MacBook; real screenshots on the server.
+- What is F1? It combines precision (how few false alarms) and recall (how few misses) over all screenshots.
+- Why about 20 s in the app demo, not 5 s? The 5 s assumes the image part is computed while recording; the app
+  does not do that yet and loads the model for each request.
