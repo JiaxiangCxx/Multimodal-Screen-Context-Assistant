@@ -1,0 +1,23 @@
+\begin{table*}[t]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+Method & Top-1 & Top-3 & MRR & Loc@.5 & P & R & F1 \\
+\midrule
+Random & 23.6 & 70.8 & 50.7 & 0.0 & 28.7 & \textbf{100.0} & 44.6 \\
+Recency (latest frame) & 0.0 & 58.3 & 32.3 & 0.0 & 35.4 & \textbf{100.0} & 52.3 \\
+BM25 on OCR & 43.1 & 87.5 & 65.6 & 13.9 & 51.9 & 50.5 & 51.2 \\
+First-version rules & 13.9 & 13.9 & 13.9 & 13.9 & \textbf{100.0} & 14.7 & 25.6 \\
+\midrule
+Learned reranker (LogReg) & 76.4 & 95.8 & 86.7 & 69.4 & 54.6 & 87.2 & 67.1 \\
+Learned reranker (MLP) & 94.4 & \textbf{100.0} & 97.2 & 79.2 & 87.7 & 85.3 & 86.5 \\
+\midrule
+Qwen2.5-VL-3B zero-shot & 84.7 & \textbf{100.0} & 92.1 & 63.9 & 66.2 & 89.9 & 76.3 \\
+Qwen2.5-VL-3B + LoRA & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & \textbf{90.3} & 97.3 & \textbf{100.0} & 98.6 \\
+Hybrid (MLP + VLM-LoRA) & \textbf{100.0} & \textbf{100.0} & \textbf{100.0} & 80.6 & 98.2 & \textbf{100.0} & \textbf{99.1} \\
+\bottomrule
+\end{tabular}
+\caption{Cause-frame retrieval and line localization on the ScreenSense-Bench test split (72 episodes, 380 candidate frames). Top-$k$/MRR: rank of the first frame that shows the causing line. Loc@.5: top-1 frame is correct and its highlighted box has IoU$\geq$0.5 with the labelled line. P/R/F1: frame-level classification at the threshold that maximises F1 on validation. All metrics in \% (MRR $\times$100).}
+\label{tab:main}
+\end{table*}

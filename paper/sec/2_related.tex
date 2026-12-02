@@ -1,0 +1,42 @@
+\section{Related Work}
+\label{sec:related}
+
+\paragraph{Screen and GUI understanding.}
+Rico~\cite{rico} and Screen2Words~\cite{screen2words} introduced large mobile-UI
+datasets, Pix2Struct~\cite{pix2struct} pre-trains on rendered web pages, and
+Donut~\cite{donut} reads documents without OCR. ScreenAI~\cite{screenai},
+Ferret-UI~\cite{ferretui} and CogAgent~\cite{cogagent} answer questions about screenshots,
+and SeeClick~\cite{seeclick} and OmniParser~\cite{omniparser} ground UI elements for
+agents, which Mind2Web~\cite{mind2web} and OSWorld~\cite{osworld} evaluate on the
+\emph{current} screen. We instead query the screen's \emph{history}, and our targets are
+single lines of rendered code rather than widgets.
+
+\paragraph{Code in screen recordings.}
+Programming screencasts have been mined for source code. psc2code~\cite{psc2code} removes
+non-code frames and corrects OCR errors in the extracted code, and
+CodeSCAN~\cite{codescan} provides 12{,}000 annotated Visual Studio Code screenshots for
+IDE element detection and code OCR; we use its screenshots for out-of-distribution
+evaluation. These works recover code from video, whereas we relate a runtime error to the
+earlier frame that caused it.
+
+\paragraph{Vision-language models.}
+CLIP~\cite{clip} aligned images and text at scale, and LLaVA~\cite{llava} introduced
+visual instruction tuning. Qwen2.5-VL~\cite{qwen25vl} reads dense text at native
+resolution, which suits screenshots of code; we adapt it with LoRA~\cite{lora}.
+
+\paragraph{Text recognition and synthetic data.}
+Tesseract~\cite{tesseract} remains the standard offline OCR engine and is the engine used
+by our first version; TrOCR~\cite{trocr} replaces it with a transformer
+encoder-decoder. Synthetic rendering has long been used to train and evaluate text
+recognizers~\cite{jaderberg,synthtext}; we use it to obtain exact line-level labels.
+
+\paragraph{Temporal retrieval and episodic memory.}
+Ego4D episodic memory~\cite{ego4d} and QVHighlights~\cite{momentdetr} ask \emph{when}
+something was seen in a long video; our query is an error message and the evidence is a
+character-level detail of one frame.
+
+\paragraph{Fault localization and ranking.}
+Traditional fault localization relies on source code, execution traces or test
+outcomes~\cite{faultloc}, and SWE-bench~\cite{swebench} evaluates repair with
+repository-level context. ScreenSense instead localizes the cause using only visual
+evidence from approved windows, and shows the user that original evidence.

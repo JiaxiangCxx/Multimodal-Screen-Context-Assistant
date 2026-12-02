@@ -1,0 +1,40 @@
+\section{Limitations and Broader Impact}
+\label{sec:limitations}
+
+\paragraph{Boxes come from OCR.}
+OCR misses many lines on real screenshots: the fine-tuned VLM ranks the cause first in
+\OodLoraTopOne\% of episodes, but only \OodLoraLoc\% of its boxes are right, because
+Tesseract yields a row with IoU${}\geq0.5$ in only \OodOcrRowRecall\% of real cause
+screenshots (at most \OodLoraLocBound\% given the retrieved frames, \cref{tab:ood}).
+Next, the model should draw the box itself.
+
+\paragraph{Generated training data.}
+We trained only on rendered data. \bench gives exact labels and records no one's screen,
+but real recordings add compression, occlusion, scrolling and faults spanning several
+lines or files, and CodeSCAN's error queries are still synthetic. Next, we want a few real
+recordings, collected with consent.
+
+\paragraph{App tested on one project.}
+The 2B model now runs inside our app, but we tested it only on one sample project.
+Next, we can ask more people to use the app on their own projects and collect data, with
+their consent.
+
+\paragraph{Step~2 not evaluated.}
+The AI explanation (Step~2) is not evaluated yet. Next, we can evaluate its correctness on
+more cases.
+
+\paragraph{Privacy.}
+ScreenSense records only approved windows, keeps frames and OCR on the computer, finds the
+cause on the device, and sends evidence to a cloud model only after the user approves it
+(\cref{sec:system}); no one's screen was recorded to build \bench.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We introduced visual causal error localization, extended ScreenSense from Windows to macOS,
+and built \bench. Rule-based retrieval is limited by OCR errors and narrow error coverage,
+whereas LoRA fine-tuned Qwen models rank the cause first in every \bench test
+episode and in \OodLoraTopOne\% of real-screenshot episodes, although OCR-based
+localization remains hard on real screens. A 4-bit 2B model runs locally on an 8\,GB
+laptop. Future work will predict boxes directly and evaluate on consented recordings of
+naturally occurring errors.

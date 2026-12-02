@@ -1,0 +1,95 @@
+% CVPR 2026 Paper Template; see https://github.com/cvpr-org/author-kit
+% ITCS 6169/8169 Computer Vision, Fall 2026 -- project report (camera-ready style)
+
+\documentclass[10pt,twocolumn,letterpaper]{article}
+
+%%%%%%%%% PAPER TYPE
+\usepackage{cvpr}              % camera-ready version (course requirement)
+% \usepackage[review]{cvpr}    % review version
+
+\input{preamble}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,shapes.geometric,calc}
+
+% colours shared by the vector figures (method colours match the plots)
+\definecolor{ssRule}{HTML}{2A78D6}
+\definecolor{ssBm}{HTML}{EB6834}
+\definecolor{ssMlp}{HTML}{1BAF7A}
+\definecolor{ssVlm}{HTML}{EDA100}
+\definecolor{ssInk}{HTML}{222222}
+\definecolor{ssMuted}{HTML}{6B6B6B}
+\definecolor{ssLine}{HTML}{9A9A92}
+\definecolor{ssFill}{HTML}{F6F6F3}
+\definecolor{ssBar}{HTML}{E6E6E1}
+\definecolor{ssArrow}{HTML}{5F5F5F}
+\definecolor{ssRed}{HTML}{D64541}
+\definecolor{ssAmber}{HTML}{E9A21B}
+\definecolor{ssGreen}{HTML}{1E8F4E}
+\definecolor{ssCode}{HTML}{B5472F}
+\definecolor{ssTerm}{HTML}{1E1F24}
+\definecolor{ssTermBar}{HTML}{3A3C42}
+\definecolor{ssTermText}{HTML}{E4E4E4}
+\definecolor{ssErrText}{HTML}{FF7B72}
+
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+\def\paperID{*****}
+\def\confName{CVPR}
+\def\confYear{2026}
+
+\input{tables/numbers}
+\input{tables/numbers_ood}
+\input{tables/numbers_ondevice}
+\newcommand{\bench}{ScreenSense-Bench\xspace}
+\raggedbottom  % natural paragraph spacing; columns need not end at the same height
+
+%%%%%%%%% TITLE
+\title{ScreenSense: Multimodal Screen Context Assistant}
+
+%%%%%%%%% AUTHORS
+\author{Rishitha Adapa \qquad Lakshmi Deepak Chidagam\qquad Jiaxiang Zhang \\
+University of North Carolina at Charlotte\\
+ITCS 6169/8169 Computer Vision, Fall 2026\\
+{\small Code: \url{https://github.com/JiaxiangCxx/Multimodal-Screen-Context-Assistant}}
+}
+
+\begin{document}
+\twocolumn[{%
+\renewcommand\twocolumn[1][]{#1}%
+\maketitle
+\vspace{-1.2em}
+\begin{center}
+  \centering
+  \captionsetup{type=figure}
+  \input{figures/fig_teaser}
+  \vspace{-0.4em}
+  \captionof{figure}{\textbf{Visual causal error localization.} (a) The user misspells a file
+  name in \texttt{config.py}; (b) a README and (c) a terminal later show the correct name.
+  (d) When the program fails, ScreenSense uses only the visible error to find screenshot (a)
+  and boxes the causing line (blue). Windows are drawn schematically; all frames come from
+  windows the user approved for recording.}
+  \label{fig:teaser}
+\end{center}%
+\vspace{0.1em}
+}]
+\input{sec/0_abstract}
+\input{sec/1_intro}
+\input{sec/2_related}
+\input{sec/3_system}
+\input{sec/4_benchmark}
+\input{sec/5_method}
+\input{sec/6_experiments}
+\input{sec/7_conclusion}
+{
+    \small
+    \bibliographystyle{ieeenat_fullname}
+    \bibliography{main}
+}
+
+\end{document}

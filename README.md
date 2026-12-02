@@ -10,6 +10,7 @@ to scroll back and remember what you typed.
 | | |
 |---|---|
 | ▶ **Live demo** (video of the app) | https://jiaxiangcxx.github.io/Multimodal-Screen-Context-Assistant/ |
+| 📄 **Report** | [PDF](paper/ScreenSense_Report.pdf) · [LaTeX source](paper/) |
 | 🖥 **Slides** | [PDF](presentation/ScreenSense_Final_Presentation.pdf) · [PPTX](presentation/ScreenSense_Final_Presentation.pptx) |
 | 🚀 **Run the app yourself** | [How to use the app](#how-to-use-the-app) |
 | 🔬 **Reproduce the experiments** | [benchmark/README.md](benchmark/README.md) |
@@ -41,7 +42,7 @@ models are merged, compressed to 4 bits with [MLX](https://github.com/ml-explore
 | Qwen3-VL-2B + LoRA, 4-bit on an 8 GB MacBook (1.8 GB), our test set | 100% | 90.3% |
 
 On the laptop, about 5 s pass from the error to the boxed line (image part computed while recording,
-top-3 prefilter). Full tables, training-set numbers and precision/recall are in our course report.
+top-3 prefilter). Full tables, training-set numbers and precision/recall are in our [course report](paper/ScreenSense_Report.pdf).
 
 **Limitations.** Boxes come from OCR, which finds the causing line in only 38.5% of real screenshots (95.8%
 of ours), so the right-line score drops on real screens. All training data is rendered by our generator.
@@ -116,6 +117,7 @@ passwords, payment details or other secrets.
 |---|---|
 | `src/` | The desktop app (PySide6): window approval, capture (Windows Graphics Capture / macOS Quartz), keyframes, OCR, memory, retrieval, UI |
 | `benchmark/` | ScreenSense-Bench generator, baselines, line reranker, Qwen-VL LoRA training and evaluation, real-screenshot test, on-device (MLX) runs, demo export |
+| `paper/` | Course report: LaTeX source (CVPR 2026 template; `main.tex`) and the compiled PDF |
 | `presentation/` | Final slides and the script that builds them |
 | `docs/` | The demo website (GitHub Pages): `index.html` and the app video in `docs/app/` |
 | `scripts/`, `tests/` | End-to-end installation check and unit tests |

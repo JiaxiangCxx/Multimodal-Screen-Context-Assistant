@@ -1,0 +1,145 @@
+\section{Experiments}
+\label{sec:experiments}
+
+\paragraph{Metrics.}
+Top-$k$ is the fraction of episodes whose highest-ranked cause frame is among the first
+$k$ candidates, and MRR averages the reciprocal of that rank (0 if no cause frame is
+returned). \textbf{Loc@.5} counts an episode as solved only if the top-ranked frame is a
+cause frame \emph{and} the highlighted box has IoU $\geq 0.5$ with the annotated line; it
+therefore measures the evidence actually presented to the user. For frame-level
+precision, recall and F1, a frame is predicted positive if its score exceeds the threshold
+that maximizes F1 on validation. Methods that return a set rather than a ranking (the
+rules) have a single operating point.
+
+\paragraph{Implementation.}
+Models are trained on a university server with eight Quadro RTX 5000 GPUs; the
+compressed models are tested on an 8\,GB laptop (\cref{tab:ondevice}).
+Tesseract 5.5 OCR is computed once per frame and shared by all methods. The VLM runs in PyTorch~\cite{pytorch}; LoRA
+training uses four GPUs with distributed data parallelism and takes
+\LoraMinutes\ minutes, and scoring a test episode ($\approx$5 candidates) takes about
+5\,s on a single GPU. Hyper-parameters and classification thresholds are selected on
+validation; the test split is used only for final evaluation, including the baselines and
+the ablation.
+
+\input{tables/tab_main}
+
+\paragraph{Main results.}
+\Cref{tab:main} compares all methods on the test split. \emph{Recency} never ranks the
+cause first, and BM25 reaches only \NumBmtfTopOne\% top-1 because the error terminal, helper
+files and READMEs repeat the identifiers of the causing line; the rules recover the cause
+in only \NumRulesTopOne\%. Learning to combine weak cues helps substantially: the
+linear reranker reaches \NumLogregTopOne\% and the MLP \NumMlpTopOne\% top-1 accuracy, with
+\NumMlpLoc\% Loc@.5. Zero-shot, Qwen2.5-VL reads the screenshots directly and ranks a cause
+frame first in \NumZsTopOne\% of the episodes, yet localizes the line in only \NumZsLoc\%.
+When asked to copy the causing line, it tends to \emph{repair} the typo, \eg writing
+\texttt{inventory.csv} for the \texttt{inventtory.csv} shown on screen; it copied the line
+verbatim in only 24 of the 61 episodes it retrieved correctly. LoRA fine-tuning on
+\LoraExamples\ examples substantially reduces both problems: the fine-tuned model ranks a cause frame
+first in every test episode, copies the line verbatim in 65 of 72, and reaches
+\NumLoraLoc\% Loc@.5 and \NumLoraFone\% frame-level F1; fusion with the reranker trades
+Loc@.5 for F1.
+
+\paragraph{Per error type.}
+Per type (9 test episodes each), the rules fire only on the three types they were
+written for. BM25 fails on \texttt{ValueError} and \texttt{TypeError}, whose error text
+does not contain the offending value; the reranker's errors concentrate on
+\texttt{TypeError} (67\% top-1), which needs semantics (\texttt{EPOCHS = "10"} is a
+string). The fine-tuned VLM solves every type.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\linewidth]{figures/fig_qualitative}
+  \caption{\textbf{Qualitative results} on test episodes for which our first-version rules
+  return no frame. Left: the error visible to the user. Right: the earlier frame ranked
+  first by the fine-tuned VLM, with the predicted line (blue) and the annotation (dashed
+  green); times are relative to the error. In both examples the retrieved frame is correct,
+  but the box covers only part of the causing line, because Tesseract did not detect the colored literal
+  (\texttt{"10"}, \texttt{0.5}).}
+  \label{fig:qualitative}
+\end{figure*}
+
+\paragraph{Failure analysis.}
+All seven localization failures of the fine-tuned VLM occur \emph{after} the correct
+frame has been retrieved (\cref{fig:qualitative}). In four, the copied line is exactly
+right, but Tesseract missed or split the line, so it cannot be mapped to a box.
+Finding the frame and placing the box are therefore separate problems.
+
+\input{tables/tab_ablation}
+
+\paragraph{Why the rules fail.}
+The rules are precise (\NumRulesPrec\%) but rarely fire: Tesseract reproduces the causing
+line exactly in only \OcrExact\% of episodes despite \OcrCharAcc\% character accuracy, the
+straight quotes the regular expressions require survive in only \OcrQuotes\%, and five of
+the eight error types never name a missing resource.
+
+\paragraph{Ablation.}
+\Cref{tab:ablation} removes one feature group at a time from the reranker (mean of
+three seeds). Frame context matters most for retrieval (top-1 \AblFullTopOne\ to
+\AblNoFrameTopOne): without it, the error terminal is confused with the editor. Fuzzy
+matching matters most for localization (Loc@.5 \AblFullLoc\ to \AblNoFuzzyLoc), as a typo
+makes the causing line differ from the error, and merging OCR fragments into rows raises
+Loc@.5 from \AblNoRowsLoc\ to \AblFullLoc.
+
+\input{tables/tab_ood}
+
+\paragraph{Generalization to real IDE screenshots.}
+Because the fine-tuned VLM saturates \bench, we evaluate all models, without retraining
+or re-tuning, on a test set whose candidate frames are real Visual Studio Code screenshots
+from CodeSCAN~\cite{codescan}, with pixel-exact boxes for every visible code line. For each of \OodEpisodes\ episodes we select
+one visible line as the cause (an import, file path, dictionary key, variable or
+attribute assignment, or Node.js \texttt{require}), render the matching error as the
+query, and use other files of the same repository, without the error's token, as
+distractors. The set covers \OodTypes\ error types, \OodRepos\ repositories and
+\OodCandidates\ candidates; only the query terminal is rendered.
+
+\Cref{tab:ood} shows that retrieval by the fine-tuned VLM transfers: it ranks the cause
+frame first in \OodLoraTopOne\% of the episodes, compared with \OodZsTopOne\% zero-shot. The
+feature-based reranker does not transfer; its top-1 accuracy falls to \OodMlpTopOne\%, below
+BM25 (\OodBmtfTopOne\%), suggesting that its hand-designed features are sensitive to the
+distribution of the synthetic training data.
+Localization, in contrast, drops
+for every method, to \OodLoraLoc\% Loc@.5 for the fine-tuned VLM. The cause is again OCR:
+Tesseract yields a text row with IoU $\geq 0.5$ to the annotated line in
+\IdOcrRowRecall\% of \bench cause frames but in only \OodOcrRowRecall\% of real
+screenshots, which limits any OCR-based box to \OodLoraLocBound\% Loc@.5 given the VLM's
+retrieved frames. The VLM itself still reads the line: its copy matches the annotation
+verbatim in \OodLoraCopyExact\% of correctly retrieved episodes and approximately
+in \OodLoraCopyClose\%, so boxes should be predicted
+by the VLM rather than taken from OCR.
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \input{tables/tab_ondevice}
+  \caption{\textbf{Smaller backbones and 4-bit inference on a laptop.} Every backbone is
+  fine-tuned with the same LoRA recipe. GPU: fp16 on the server; Real: CodeSCAN; Mac 4-bit:
+  MLX on an 8\,GB Apple M2 laptop. GB: 4-bit weights; T-1: top-1 (\%); s/fr.: median
+  seconds per frame. The MLX port of SmolVLM does not reproduce its PyTorch scores even
+  unquantized, so only its timing is shown.}
+  \label{tab:ondevice}
+\end{table}
+
+\paragraph{Smaller backbones on a laptop.}
+ScreenSense should run where the screen history is recorded, so we separate training
+from testing. On the server, we fine-tune Qwen3-VL-2B~\cite{qwen3vl} and SmolVLM-500M
+and -256M~\cite{smolvlm} on the same \LoraExamples\ examples with the identical LoRA
+recipe, merge each adapter and quantize the language model to 4 bits with MLX~\cite{mlx}.
+The quantized models are then tested on the \bench test split on an 8\,GB Apple M2
+laptop (\cref{tab:ondevice}). We did not repeat CodeSCAN on the laptop: 4-bit inference
+changed Qwen's top-1 and Loc@.5 by at most 1.4 points on \bench, the SmolVLM models are
+already near chance on CodeSCAN on the GPU, and the MLX port of SmolVLM does not reproduce
+its PyTorch scores even unquantized, so its laptop numbers would measure the port rather
+than the model. The
+2B model matches the 3B model on \bench and nearly so on real screenshots
+(\OdQwenThreeRealTopOne\% top-1), whereas the SmolVLM models drop to
+\OdSmolFiveServerTopOne\% and \OdSmolTwoServerTopOne\% top-1 in distribution and to near chance
+on CodeSCAN: among the evaluated backbones, the sub-billion-parameter SmolVLM models are far
+less reliable at reading code from screenshots. Four-bit quantization largely preserves
+performance on \bench (\OdQwenTwoFiveDevTopOne\% and \OdQwenThreeDevTopOne\% top-1 for the
+3B and 2B models on the laptop). The 4-bit 2B model peaks at
+\OdQwenThreePeak\,GB of memory and scores a frame in \OdQwenThreeFrameS\,s, \OdQwenThreeVisionS\,s of
+which are spent in the vision encoder. Scoring only the reranker's top three frames keeps
+top-1 at \OdQwenThreeCascTopOne\% and takes about \OdQwenThreeCascS\,s per error without
+OCR and model loading, or an estimated \OdQwenThreeCascCachedS\,s if the error-independent
+visual tokens were computed during recording; our app does not cache them yet and took
+about 20\,s end to end (\cref{fig:app}).

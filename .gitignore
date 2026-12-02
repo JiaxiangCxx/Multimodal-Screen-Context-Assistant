@@ -103,5 +103,3 @@ desktop.ini
 !docs/app/*.mp4
 # PowerPoint / Office lock files
 ~$*
-# Course report: kept locally and on Overleaf, not published here
-/paper/
